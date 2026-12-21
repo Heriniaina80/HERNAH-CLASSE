@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HERNAH CLASSE — Gestion scolaire</title>
+<meta name="theme-color" content="#17183f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{--navy:#17183f;--teal:#159fae;--bg:#f4f6fa;--ink:#20243b;--muted:#737b91;--line:#e7eaf1}
+*{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden}body{margin:0;background:var(--bg);font:15px/1.45 Inter,system-ui,Arial;color:var(--ink)}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.side{background:var(--navy);color:white;padding:24px 16px}
+.brand{font-size:23px;font-weight:800;letter-spacing:.06em}.sub{font-size:11px;color:#b9c5d8;letter-spacing:.12em;margin-top:3px}
+nav{margin-top:28px;display:grid;gap:6px}nav button{border:0;background:transparent;color:#dce2f0;text-align:left;padding:12px;border-radius:10px;cursor:pointer;font:inherit}nav button.active,nav button:hover{background:var(--teal);color:white}
+.main{padding:28px;max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}.eyebrow{color:var(--muted);font-size:13px}h1{font-size:27px;margin:3px 0 0}.role{background:white;border:1px solid var(--line);border-radius:999px;padding:9px 13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 3px 12px #17204408}.metric{font-size:27px;font-weight:750;margin-top:8px}.muted{color:var(--muted);font-size:13px}.section{margin:24px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.section h2{font-size:18px;margin:0}
+button,.btn{cursor:pointer}.primary{background:var(--teal);border:0;color:white;border-radius:9px;padding:10px 14px;font-weight:650}.secondary{background:white;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--ink)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:600;font-size:12px}
+input,select{border:1px solid var(--line);padding:10px 11px;border-radius:9px;font:inherit;background:white;max-width:100%;width:100%}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}.empty{padding:30px;text-align:center;color:var(--muted)}
+.notice{background:#eaf7f7;color:#176b72;padding:12px 14px;border-radius:10px;margin:16px 0;font-size:13px}
+.modal{position:fixed;inset:0;background:#10152c88;display:grid;place-items:center;padding:16px}.dialog{background:white;border-radius:16px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}.dialog h2{margin-top:0}.close{float:right;border:0;background:none;font-size:22px}
+
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#eaf2f5;display:inline-grid;place-items:center;vertical-align:middle;margin-right:8px}
+.studentname{display:flex;align-items:center;min-width:170px}.smallbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;margin-right:4px}.photo-preview{width:104px;height:104px;border-radius:12px;object-fit:cover;background:#eef1f6;border:1px dashed #cbd2df;display:block}
+
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{padding:16px}.brand{font-size:19px}nav{display:flex;overflow:auto;margin-top:16px}nav button{white-space:nowrap;padding:9px 11px}.main{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.auth-card{padding:22px 20px;border-radius:16px}.auth-card h1{font-size:23px}.cards{grid-template-columns:1fr 1fr}.metric{font-size:22px}.formgrid{grid-template-columns:1fr}.main{padding:13px}.top{align-items:flex-start;flex-direction:column}table{min-width:560px}.tablewrap{overflow:auto}}
+
+/* Authentification sécurisée */
+body:not(.authenticated) .app{display:none}
+#authGate{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#17183f,#159fae)}
+#authGate.hidden{display:none}
+.auth-card{background:#fff;width:min(430px,calc(100vw - 32px));padding:30px;border-radius:18px;box-shadow:0 18px 55px #10152c40}
+.auth-card h1{color:#17183f;margin:0 0 6px}.auth-card .subline{color:#737b91;margin:0 0 22px}
+.auth-card label{display:block;font-size:13px;color:#737b91;margin:12px 0 5px}
+.auth-card button{width:100%;margin-top:18px}.auth-error{color:#b42318;background:#fff0ee;padding:10px;border-radius:8px;margin-top:12px;font-size:13px;display:none}
+#userBar{display:flex;align-items:center;gap:10px}
+.auth-link{display:block;width:100%;border:0;background:transparent;color:#157f8b;font-weight:650;padding:8px;margin-top:8px;text-decoration:underline}
+.auth-link:hover{color:#17183f}
+#registerPanel h1{font-size:25px}.signout{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="authGate"><div class="auth-card">
+  <div class="brand">HERNAH CLASSE</div>
+  <section id="loginPanel"><h1>Connexion</h1><p class="subline">Espace sécurisé de gestion scolaire</p>
+    <form id="loginForm"><label for="loginEmail">Adresse e-mail</label><input id="loginEmail" type="email" autocomplete="username" required value="heriniainatm@gmail.com"><label for="loginPassword">Mot de passe</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Votre mot de passe"><button class="primary" id="loginBtn">Se connecter</button></form>
+    <button type="button" class="auth-link" id="forgotPasswordBtn">Mot de passe oublié ?</button>
+    <button type="button" class="auth-link" id="showRegisterBtn">Première utilisation ? Créer mon école</button>
+  </section>
+  <section id="resetPasswordPanel" class="hidden">
+    <h1>Nouveau mot de passe</h1>
+    <p class="subline">Choisissez un nouveau mot de passe pour votre compte.</p>
+    <form id="resetPasswordForm">
+      <label for="newPassword">Nouveau mot de passe (8 caractères minimum)</label>
+      <input id="newPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Nouveau mot de passe">
+      <label for="confirmNewPassword">Confirmer le mot de passe</label>
+      <input id="confirmNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Confirmez le mot de passe">
+      <button class="primary" id="saveNewPasswordBtn">Enregistrer le nouveau mot de passe</button>
+    </form>
+  </section>
+  <section id="registerPanel" class="hidden"><h1>Inscription Directeur</h1><p class="subline">Créez votre école et votre compte de Directeur</p>
+    <form id="registerForm">
+      <label for="regFullName">Nom complet du Directeur</label><input id="regFullName" type="text" autocomplete="name" required maxlength="120" placeholder="Votre nom complet">
+      <label for="regSchoolName">Nom de l’école</label><input id="regSchoolName" type="text" required maxlength="160" placeholder="Nom de votre établissement">
+      <label for="regEmail">Adresse e-mail</label><input id="regEmail" type="email" autocomplete="email" required placeholder="exemple@email.com">
+      <label for="regPassword">Mot de passe (8 caractères minimum)</label><input id="regPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Choisissez un mot de passe">
+      <button class="primary" id="registerBtn">Créer mon école et mon compte</button>
+    </form>
+    <button type="button" class="auth-link" id="showLoginBtn">Déjà inscrit ? Se connecter</button>
+    <p class="muted" style="margin-top:12px">Le premier compte créé pour cette nouvelle école devient automatiquement Directeur. Les données des autres écoles restent séparées. Utilisez une adresse e-mail qui n’est pas déjà rattachée à un autre établissement HERNAH CLASSE.</p>
+  </section>
+  <div id="authError" class="auth-error" role="alert"></div>
+  <p class="muted" style="margin-top:18px">Vos identifiants sont vérifiés par Supabase. Ne les partagez avec personne.</p>
+</div></div>
+<div class="app">
+<aside class="side"><div class="brand">LE BONHEUR</div><div class="sub">SCHOOL MANAGEMENT</div>
+<nav id="nav">
+<button class="active" data-page="Accueil">⌂ &nbsp; Tableau de bord</button>
+<button data-page="Élèves">♙ &nbsp; Élèves</button>
+<button data-page="Classes">▦ &nbsp; Classes</button>
+<button data-page="Finance">▤ &nbsp; Finance</button>
+<button data-page="Personnel">♧ &nbsp; Personnel</button>
+<button data-page="Notes">✎ &nbsp; Notes & bulletins</button>
+<button data-page="Présences">✓ &nbsp; Présences</button>
+<button data-page="Paramètres">⚙ &nbsp; Paramètres</button>
+</nav></aside>
+<main class="main">
+<div class="top"><div><div class="eyebrow">Espace d'administration · Année scolaire 2026–2027</div><h1 id="heading">Tableau de bord</h1></div>
+<div id="userBar"><span id="role" class="role">Connexion…</span><button class="signout" onclick="signOutApp()">Déconnexion</button></div></div>
+<div id="notice" class="notice">Connexion sécurisée activée. Les données de l’école seront synchronisées avec Supabase après connexion.</div>
+<div id="content"></div>
+</main></div>
+<div id="modal" class="modal hidden"><div class="dialog"><button class="close" onclick="closeModal()">×</button><div id="modalbody"></div></div></div>
+<script>
+let classes=['Crèche','Maternelle','CP1','CP2','CE','CM1','CM2','6ème','5ème','4ème','3ème'];
+let db=JSON.parse(localStorage.getItem('lb_data')||'{"students":[],"staff":[],"fees":{"Inscription":0,"Écolage mensuel":0,"Assurance":0,"T-shirt":0,"Carnet":0,"FRAM":0},"grades":[],"attendance":[]}');
+let page='Accueil';
+let pendingStudentPhoto=null;
+db.payments=db.payments||[];db.archived=db.archived||[];db.feeIds=db.feeIds||{};db.classIds=db.classIds||{};
+try{window.lbDirty=JSON.parse(localStorage.getItem('lb_dirty')||'null')||{students:[],payments:[],staff:[],fees:[],settings:[]}}catch(_){window.lbDirty={students:[],payments:[],staff:[],fees:[],settings:[]}}
+function markCloudDirty(type,key){window.lbDirty=window.lbDirty||{students:[],payments:[],staff:[],fees:[],settings:[]};window.lbDirty[type]=window.lbDirty[type]||[];if(!window.lbDirty[type].includes(key))window.lbDirty[type].push(key);localStorage.setItem('lb_dirty',JSON.stringify(window.lbDirty))}
+const $=s=>document.querySelector(s);
+function save(){localStorage.setItem('lb_data',JSON.stringify(db));render();if(window.lbCloudReady&&typeof window.lbSyncData==='function'){window.lbSyncData().catch(err=>window.lbSetCloudStatus?.('Erreur de synchronisation : '+(err.message||'vérifiez votre connexion Supabase.'),true));}}
+function money(n){return Number(n||0).toLocaleString('fr-FR')+' Ar'}
+function nav(p){page=p;$('#heading').textContent=p==='Accueil'?'Tableau de bord':p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.page));
+
+function render(){
+let c=$('#content'),role=window.lbRole||'Enseignant';
+if(page==='Accueil'){c.innerHTML=`<div class="cards">
+<div class="card"><div class="muted">Élèves inscrits</div><div class="metric">${db.students.length}</div></div>
+<div class="card"><div class="muted">Personnel</div><div class="metric">${db.staff.length}</div></div>
+<div class="card"><div class="muted">Classes disponibles</div><div class="metric">${classes.length}</div></div>
+<div class="card"><div class="muted">Tarifs configurés</div><div class="metric">${Object.values(db.fees).filter(x=>x>0).length}/6</div></div></div>
+<div class="section"><h2>Bienvenue dans votre espace scolaire</h2></div><div class="panel"><b>LE BONHEUR</b><p class="muted">La première version de travail est prête à être explorée. Ajoutez des élèves de test, configurez les tarifs et vérifiez les classes.</p><div class="actions"><button class="primary" onclick="nav('Élèves')">Ajouter un élève</button><button class="secondary" onclick="nav('Paramètres')">Configurer les tarifs</button></div></div>`}
+if(page==='Élèves'){let canManage=['Directeur','Secrétaire','Secretaire'].includes(role);c.innerHTML=`<div class="section"><div><h2>Liste des élèves</h2><div class="muted">${db.students.length} élève(s) enregistré(s)</div></div>${canManage?'<button class="primary" onclick="studentForm()">+ Nouvel élève</button>':''}</div><div class="panel"><div class="formgrid"><div class="field"><label>Rechercher un élève</label><input id="studentSearch" placeholder="Nom, matricule, parent ou téléphone..." oninput="filterStudents()"></div><div class="field"><label>Filtrer par classe</label><select id="classFilter" onchange="filterStudents()"><option value="">Toutes les classes</option>${classes.map(x=>`<option>${x}</option>`).join('')}</select></div></div></div><div class="panel tablewrap" style="margin-top:14px"><div id="studentRows">${studentRows()}</div></div>`}
+if(page==='Classes'){c.innerHTML=`<div class="section"><h2>Niveaux scolaires</h2></div><div class="cards">${classes.map(cl=>`<div class="card"><b>${cl}</b><div class="metric">${db.students.filter(s=>s.classe===cl).length}</div><div class="muted">élève(s)</div></div>`).join('')}</div>`}
+if(page==='Finance'){
+let can=role==='Directeur',canFinance=['Directeur','Secrétaire','Secretaire'].includes(role);
+if(!canFinance){c.innerHTML='<div class="panel"><h2>Accès réservé</h2><p class="muted">Le suivi financier est réservé au Directeur et au Secrétaire.</p></div>';return}
+let total=db.payments.reduce((a,p)=>a+Number(p.amount||0),0);
+let due=db.students.reduce((a,s)=>a+studentBalance(s.id),0);
+let balanceRows=db.students.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.classe)+'</td><td>'+money(studentPaid(s.id))+'</td><td>'+money(studentBalance(s.id))+'</td><td><button class="smallbtn" onclick="studentDetails(\''+encodeURIComponent(s.id)+'\')">Détails</button></td></tr>').join('');
+let balanceContent=db.students.length?'<table><thead><tr><th>Élève</th><th>Classe</th><th>Total payé</th><th>Reste estimé</th><th></th></tr></thead><tbody>'+balanceRows+'</tbody></table>':'<div class="empty">Ajoutez d’abord des élèves pour suivre leurs paiements.</div>';
+c.innerHTML='<div class="section"><div><h2>Suivi financier</h2><div class="muted">Paiements partiels, reçus et soldes</div></div><div class="actions"><button class="primary" onclick="paymentForm()">+ Enregistrer un paiement</button>'+(can?'<button class="secondary" onclick="feeForm()">Modifier les tarifs</button>':'')+'</div></div>'+
+'<div class="cards"><div class="card"><div class="muted">Total encaissé</div><div class="metric">'+money(total)+'</div></div><div class="card"><div class="muted">Reste à payer estimé</div><div class="metric">'+money(due)+'</div></div><div class="card"><div class="muted">Paiements enregistrés</div><div class="metric">'+db.payments.length+'</div></div><div class="card"><div class="muted">Élèves</div><div class="metric">'+db.students.length+'</div></div></div>'+
+'<div class="section"><h2>Soldes par élève</h2></div><div class="panel tablewrap">'+balanceContent+'</div>'+
+'<div class="section"><h2>Derniers paiements</h2></div><div class="panel tablewrap">'+paymentTable(db.payments.slice().reverse().slice(0,10))+'</div>'+
+'<div class="notice">Le reste à payer est une estimation basée sur les tarifs actuellement configurés. Les frais optionnels ou facturés une seule fois doivent être vérifiés dans la fiche de chaque élève.</div>';
+}
+if(page==='Personnel'){let can=role==='Directeur';c.innerHTML=`<div class="section"><h2>Personnel</h2>${can?'<button class="primary" onclick="staffForm()">+ Ajouter personnel</button>':''}</div><div class="panel">${db.staff.length?`<table><thead><tr><th>Nom</th><th>Fonction</th>${can?'<th>Salaire mensuel</th>':''}</tr></thead><tbody>${db.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.job)}</td>${can?`<td>${money(s.salary)}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun membre du personnel enregistré.</div>'}<p class="muted">${can?'Les salaires sont visibles uniquement dans le rôle Directeur dans cette maquette.':'Les informations salariales ne sont pas affichées.'}</p></div>`}
+if(page==='Notes'){c.innerHTML=`<div class="section"><h2>Notes & bulletins</h2></div><div class="panel"><p>Barème : <b>/20</b> · Moyenne de passage : <b>modifiable dans les paramètres</b></p><p class="muted">Les matières, coefficients, calcul pondéré et génération PDF seront intégrés dans l'étape pédagogique.</p></div>`}
+if(page==='Présences'){c.innerHTML=`<div class="section"><h2>Présences & absences</h2></div><div class="panel"><p>Les enseignants pourront marquer Présent, Absent ou En retard pour leurs classes attribuées.</p><p class="muted">Le registre journalier et l'historique seront ajoutés dans une prochaine étape.</p></div>`}
+if(page==='Paramètres'){let can=role==='Directeur';c.innerHTML=`<div class="section"><h2>Paramètres de l'établissement</h2></div><div class="panel"><p><b>École :</b> ${esc(window.lbSchoolName||'Établissement')}</p><p><b>Année scolaire :</b> 2026–2027</p><p><b>Barème :</b> /20</p><p><b>Moyenne de passage :</b> configurable</p><p><b>Classes :</b> ${classes.join(', ')}</p>${can?'<button class="primary" onclick="passForm()">Modifier moyenne de passage</button>':'<p class="muted">Modification réservée au Directeur.</p>'}</div>`}
+}
+function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openModal(s){$('#modalbody').innerHTML=s;$('#modal').classList.remove('hidden')}
+function closeModal(){$('#modal').classList.add('hidden')}
+function studentRows(list=db.students){
+const canEdit=['Directeur','Secrétaire','Secretaire'].includes(window.lbRole);
+if(!list.length)return '<div class="empty">Aucun élève ne correspond à votre recherche. Cliquez sur « Nouvel élève » pour commencer.</div>';
+return `<table><thead><tr><th>Élève</th><th>Matricule</th><th>Classe</th><th>Parent / téléphone</th><th>Actions</th></tr></thead><tbody>${list.map(s=>`<tr><td><div class="studentname">${s.photo?`<img class="avatar" src="${s.photo}">`:'<span class="avatar">♙</span>'}<b>${esc(s.name)}</b></div></td><td>${esc(s.id)}</td><td>${esc(s.classe)}</td><td>${esc(s.parent)}<br><span class="muted">${esc(s.phone)}</span></td><td><button class="smallbtn" onclick="studentDetails('${encodeURIComponent(s.id)}')">Voir</button>${canEdit?`<button class="smallbtn" onclick="studentForm('${encodeURIComponent(s.id)}')">Modifier</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+}
+function filterStudents(){
+let q=($('#studentSearch')?.value||'').toLowerCase().trim(),cl=$('#classFilter')?.value||'';
+let list=db.students.filter(s=>(!cl||s.classe===cl)&&[s.name,s.id,s.parent,s.phone].some(v=>String(v||'').toLowerCase().includes(q)));
+$('#studentRows').innerHTML=studentRows(list);
+}
+function studentForm(encodedId=''){
+if(!['Directeur','Secrétaire','Secretaire'].includes(window.lbRole)){alert('Cette action est réservée au Directeur ou au Secrétaire.');return;}
+pendingStudentPhoto=null;
+let id=encodedId?decodeURIComponent(encodedId):'',s=db.students.find(x=>x.id===id)||{};
+openModal(`<h2>${id?'Modifier la fiche élève':'Nouvel élève'}</h2><form id="sf">
+<div class="formgrid">
+<div class="field"><label>Photo d'identité</label><input name="photo" type="file" accept="image/*" id="studentPhoto"><div id="photoHelp" class="muted" style="margin:6px 0">Choisir une image (JPG, PNG ou autre format image).</div><img id="photoPreview" class="photo-preview" style="margin-top:8px;${s.photo?'':'display:none'}" src="${s.photo||''}" alt="Aperçu de la photo"></div>
+<div class="field"><label>Nom et prénom *</label><input name="name" required value="${esc(s.name)}"></div>
+<div class="field"><label>Classe *</label><select name="classe">${classes.map(x=>`<option ${s.classe===x?'selected':''}>${x}</option>`).join('')}</select></div>
+<div class="field"><label>Date de naissance</label><input name="birth" type="date" value="${esc(s.birth)}"></div>
+<div class="field"><label>Sexe</label><select name="sex"><option value="">Non précisé</option><option ${s.sex==='Fille'?'selected':''}>Fille</option><option ${s.sex==='Garçon'?'selected':''}>Garçon</option></select></div>
+<div class="field"><label>Nom du parent / tuteur</label><input name="parent" value="${esc(s.parent)}"></div>
+<div class="field"><label>Téléphone du parent</label><input name="phone" value="${esc(s.phone)}"></div>
+<div class="field"><label>Adresse</label><input name="address" value="${esc(s.address)}"></div>
+<div class="field"><label>Date d'inscription</label><input name="enrol" type="date" value="${esc(s.enrol)}"></div>
+<div class="field"><label>Matricule</label><input name="id" value="${esc(s.id||'')}" ${id?'readonly':''} placeholder="Automatique si vide"></div>
+</div><p class="muted">Pour les essais, utilisez des données fictives. La photo est conservée localement dans ce navigateur.</p>
+<div class="actions"><button class="primary">Enregistrer la fiche</button><button type="button" class="secondary" onclick="closeModal()">Annuler</button></div></form>`);
+pendingStudentPhoto=s.photo||null;
+$('#studentPhoto').onchange=e=>{
+let file=e.target.files&&e.target.files[0];if(!file)return;
+if(!file.type.startsWith('image/')){alert('Veuillez choisir un fichier image.');e.target.value='';return;}
+let reader=new FileReader();
+reader.onerror=()=>alert('Impossible de lire cette image. Essayez un autre fichier.');
+reader.onload=()=>{
+let source=new Image();
+source.onerror=()=>alert('Cette image ne peut pas être affichée. Essayez un fichier JPG ou PNG.');
+source.onload=()=>{
+const maxSide=700,ratio=Math.min(1,maxSide/Math.max(source.width,source.height));
+const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(source.width*ratio));canvas.height=Math.max(1,Math.round(source.height*ratio));
+canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+pendingStudentPhoto=canvas.toDataURL('image/jpeg',0.78);
+let img=$('#photoPreview');img.src=pendingStudentPhoto;img.style.display='block';
+$('#photoHelp').textContent='Photo sélectionnée. Aperçu ci-dessous.';
+};
+source.src=reader.result;
+};
+reader.readAsDataURL(file);
+};
+$('#sf').onsubmit=e=>{
+e.preventDefault();
+let f=new FormData(e.target),newId=f.get('id')||s.id||'LB-'+String(Date.now()).slice(-6);
+let record={id:newId,name:f.get('name'),classe:f.get('classe'),parent:f.get('parent'),phone:f.get('phone'),birth:f.get('birth'),sex:f.get('sex'),address:f.get('address'),enrol:f.get('enrol'),photo:pendingStudentPhoto||null};
+if(id){Object.assign(s,record)}else{db.students.push(record)}
+markCloudDirty('students',newId);
+try{save();closeModal()}catch(err){alert('Enregistrement impossible. Le stockage du navigateur est peut-être plein. Essayez une photo plus petite.');}
+};
+}
+function studentDetails(encodedId){
+let id=decodeURIComponent(encodedId),s=db.students.find(x=>x.id===id);if(!s)return;
+const canFinance=['Directeur','Secrétaire','Secretaire'].includes(window.lbRole);
+const canManage=canFinance;
+const financeSection=canFinance?`<div class="section"><h2>Situation financière</h2><button class="primary" onclick="paymentForm('${encodeURIComponent(s.id)}')">+ Paiement</button></div><div class="panel"><p><b>Total payé :</b> ${money(studentPaid(s.id))}</p><p><b>Reste estimé :</b> ${money(studentBalance(s.id))}</p>${paymentTable(db.payments.filter(p=>p.studentId===s.id).slice().reverse())}</div>`:'';
+const managementButtons=canManage?`<div class="actions" style="margin-top:14px"><button class="secondary" onclick="closeModal();studentForm('${encodeURIComponent(s.id)}')">Modifier</button><button class="secondary" onclick="archiveStudent('${encodeURIComponent(s.id)}')">Archiver</button></div>`:'';
+openModal(`<h2>Fiche individuelle</h2><div class="actions" style="align-items:flex-start;margin-bottom:16px">${s.photo?`<img class="photo-preview" src="${s.photo}">`:'<div class="photo-preview" style="display:grid;place-items:center">Photo</div>'}<div><b>${esc(s.name)}</b><div class="muted">${esc(s.id)} · ${esc(s.classe)}</div></div></div>
+<div class="panel"><p><b>Date de naissance :</b> ${esc(s.birth||'—')}</p><p><b>Sexe :</b> ${esc(s.sex||'—')}</p><p><b>Parent / tuteur :</b> ${esc(s.parent||'—')}</p><p><b>Téléphone :</b> ${esc(s.phone||'—')}</p><p><b>Adresse :</b> ${esc(s.address||'—')}</p><p><b>Date d'inscription :</b> ${esc(s.enrol||'—')}</p></div>
+${financeSection}${managementButtons}`);
+}
+function archiveStudent(encodedId){
+if(!['Directeur','Secrétaire','Secretaire'].includes(window.lbRole))return;
+let id=decodeURIComponent(encodedId),s=db.students.find(x=>x.id===id);if(!s)return;
+if(!confirm('Archiver cet élève ? Il sera retiré de la liste active, mais son dossier restera conservé.'))return;
+s.archived=true;db.students=db.students.filter(x=>x.id!==id);db.archived=db.archived||[];db.archived.push({...s,archivedAt:new Date().toISOString()});markCloudDirty('students',id);closeModal();save();
+}
+function studentPaid(id){return db.payments.filter(p=>p.studentId===id).reduce((a,p)=>a+Number(p.amount||0),0)}
+function studentExpected(id){
+let s=db.students.find(x=>x.id===id);if(!s)return 0;
+return Number(db.fees['Inscription']||0)+Number(db.fees['Écolage mensuel']||0)+Number(db.fees['Assurance']||0)+Number(db.fees['T-shirt']||0)+Number(db.fees['Carnet']||0)+Number(db.fees['FRAM']||0);
+}
+function studentBalance(id){return Math.max(0,studentExpected(id)-studentPaid(id))}
+function paymentTable(items){
+if(!items.length)return '<div class="empty">Aucun paiement enregistré.</div>';
+return `<table><thead><tr><th>Date</th><th>Élève</th><th>Motif</th><th>Montant</th><th>Mode</th><th>Reçu</th></tr></thead><tbody>${items.map(p=>{let s=db.students.find(x=>x.id===p.studentId);return `<tr><td>${esc(p.date)}</td><td>${esc(s?.name||'Élève archivé')}</td><td>${esc(p.reason)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td><button class="smallbtn" onclick="printReceipt('${p.id}')">Imprimer</button></td></tr>`}).join('')}</tbody></table>`;
+}
+function paymentForm(encodedStudent=''){
+if(!['Directeur','Secrétaire','Secretaire'].includes(window.lbRole)){alert('Cette action est réservée au Directeur ou au Secrétaire.');return;}
+if(!db.students.length){alert('Ajoutez d’abord un élève.');return}
+let selected=encodedStudent?decodeURIComponent(encodedStudent):'';
+openModal(`<h2>Enregistrer un paiement</h2><form id="payf"><div class="formgrid">
+<div class="field"><label>Élève *</label><select name="studentId" required>${db.students.map(s=>`<option value="${esc(s.id)}" ${selected===s.id?'selected':''}>${esc(s.name)} — ${esc(s.classe)}</option>`).join('')}</select></div>
+<div class="field"><label>Motif *</label><select name="reason">${Object.keys(db.fees).map(k=>`<option>${esc(k)}</option>`).join('')}<option>Autre</option></select></div>
+<div class="field"><label>Montant versé (Ar) *</label><input name="amount" type="number" min="1" required></div>
+<div class="field"><label>Date du paiement *</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}" required></div>
+<div class="field"><label>Mode de paiement</label><select name="method"><option>Espèces</option><option>Mobile Money</option><option>Virement</option><option>Chèque</option><option>Autre</option></select></div>
+<div class="field"><label>Référence / remarque</label><input name="note"></div>
+</div><p class="muted">Un parent peut régler en plusieurs versements. Chaque versement est conservé séparément.</p><div class="actions"><button class="primary">Enregistrer et créer le reçu</button><button type="button" class="secondary" onclick="closeModal()">Annuler</button></div></form>`);
+$('#payf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),payment={id:'REC-'+Date.now(),studentId:f.get('studentId'),reason:f.get('reason'),amount:Number(f.get('amount')),date:f.get('date'),method:f.get('method'),note:f.get('note')};if(payment.amount<=0){alert('Le montant doit être supérieur à zéro.');return}db.payments.push(payment);markCloudDirty('payments',payment.id);closeModal();save();printReceipt(payment.id)};
+}
+function printReceipt(id){
+let p=db.payments.find(x=>x.id===id);if(!p)return;let s=db.students.find(x=>x.id===p.studentId);
+let w=window.open('','_blank','width=720,height=720');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer le reçu.');return}
+w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ${esc(p.id)}</title><style>body{font:16px Arial;padding:36px;color:#222}.receipt{max-width:620px;margin:auto;border:2px solid #159fae;padding:28px}h1{color:#17183f}small{color:#666}.line{border-bottom:1px solid #ddd;padding:12px 0}.amount{font-size:24px;font-weight:bold;color:#159fae;margin:20px 0}@media print{button{display:none}}</style></head><body><div class="receipt"><h1>${esc(window.lbSchoolName||'Établissement')}</h1><small>Reçu de paiement scolaire</small><div class="line"><b>N° reçu :</b> ${esc(p.id)}</div><div class="line"><b>Date :</b> ${esc(p.date)}</div><div class="line"><b>Élève :</b> ${esc(s?.name||'—')} (${esc(s?.classe||'—')})</div><div class="line"><b>Motif :</b> ${esc(p.reason)}</div><div class="amount">${money(p.amount)}</div><div class="line"><b>Mode :</b> ${esc(p.method)}</div><div class="line"><b>Remarque :</b> ${esc(p.note||'—')}</div><p>Merci pour votre paiement.</p><button onclick="window.print()">Imprimer</button></div></body></html>`);w.document.close();
+}
+function feeForm(){if(window.lbRole!=='Directeur')return;openModal(`<h2>Configuration des tarifs</h2><form id="ff">${Object.entries(db.fees).map(([k,v],i)=>`<div class="field"><label>${k} (Ar)</label><input name="f${i}" type="number" min="0" value="${v}"></div>`).join('')}<br><button class="primary">Enregistrer les tarifs</button></form>`);$('#ff').onsubmit=e=>{e.preventDefault();Object.keys(db.fees).forEach((k,i)=>{db.fees[k]=Number(new FormData(e.target).get('f'+i)||0);markCloudDirty('fees',k)});closeModal();save()}}
+function staffForm(){if(window.lbRole!=='Directeur')return;openModal(`<h2>Ajouter un membre du personnel</h2><form id="tf"><div class="field"><label>Nom complet</label><input name="name" required></div><div class="field"><label>Fonction</label><input name="job" required></div><div class="field"><label>Salaire mensuel (Ar)</label><input name="salary" type="number" min="0"></div><br><button class="primary">Enregistrer</button></form>`);$('#tf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),record={localKey:'LOCAL-'+Date.now(),name:f.get('name'),job:f.get('job'),salary:Number(f.get('salary')||0)};db.staff.push(record);markCloudDirty('staff',record.localKey);closeModal();save()}}
+function passForm(){openModal(`<h2>Moyenne de passage</h2><form id="pf"><div class="field"><label>Seuil sur 20</label><input name="pass" type="number" min="0" max="20" step=".25" value="${db.pass??10}"></div><br><button class="primary">Enregistrer</button></form>`);$('#pf').onsubmit=e=>{e.preventDefault();db.pass=Number(new FormData(e.target).get('pass'));markCloudDirty('settings','pass_mark');closeModal();save()}}
+render();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://sfiywilfwqzcrsgdyriy.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_uDtvWvRLFUpag9rHZtqDOg_7AG4CayS';
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.lbSupabase = client;
+  const gate = document.getElementById('authGate');
+  const errorBox = document.getElementById('authError');
+  const loginForm = document.getElementById('loginForm');
+  const loginBtn = document.getElementById('loginBtn');
+  const registerForm = document.getElementById('registerForm');
+  const registerBtn = document.getElementById('registerBtn');
+  const resetPasswordForm = document.getElementById('resetPasswordForm');
+  const resetPasswordBtn = document.getElementById('saveNewPasswordBtn');
+  let registrationInProgress = false;
+  let passwordRecoveryInProgress = false;
+
+  function showAuthPanel(panelId){
+    ['loginPanel','registerPanel','resetPasswordPanel'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==panelId));
+    errorBox.style.display='none';
+  }
+  document.getElementById('forgotPasswordBtn').addEventListener('click',async()=>{
+    errorBox.style.display='none';
+    const email=document.getElementById('loginEmail').value.trim();
+    if(!email){showError('Entrez votre adresse e-mail avant de demander le lien de récupération.');document.getElementById('loginEmail').focus();return;}
+    const btn=document.getElementById('forgotPasswordBtn');btn.disabled=true;btn.textContent='Envoi en cours…';
+    try{
+      const redirectTo=window.location.origin+window.location.pathname;
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
+      if(error)throw error;
+      showError('Si cette adresse correspond à un compte, un e-mail de récupération vient d’être envoyé. Vérifiez aussi les courriers indésirables, puis ouvrez le lien sur ce téléphone.');
+    }catch(err){showError('Impossible d’envoyer le lien : '+(err.message||'vérifiez votre connexion et réessayez.'));}
+    finally{btn.disabled=false;btn.textContent='Mot de passe oublié ?';}
+  });
+  document.getElementById('showRegisterBtn').addEventListener('click',()=>{
+    showAuthPanel('registerPanel');
+    const currentEmail=document.getElementById('loginEmail').value.trim();if(currentEmail)document.getElementById('regEmail').value=currentEmail;
+  });
+  document.getElementById('showLoginBtn').addEventListener('click',()=>{
+    showAuthPanel('loginPanel');
+    const regEmail=document.getElementById('regEmail').value.trim();if(regEmail)document.getElementById('loginEmail').value=regEmail;
+  });
+  let cloudSchoolId = null;
+  let cloudUserId = null;
+  let activeUserId = null;
+  let activationInProgress = false;
+  let syncQueue = Promise.resolve();
+  let refreshInProgress = false;
+
+  function showError(message){ errorBox.textContent=message; errorBox.style.display='block'; }
+  function cloudStatus(message, isError=false){
+    const box=document.getElementById('notice');
+    if(!box)return;
+    box.textContent=message;
+    box.style.background=isError?'#fff0ee':'#eaf7f7';
+    box.style.color=isError?'#9b1c1c':'#176b72';
+  }
+  window.lbSetCloudStatus=cloudStatus;
+  const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+  const safeNumber=value=>Number.isFinite(Number(value))?Number(value):0;
+  const classIdByName=()=>Object.fromEntries(Object.entries(db.classIds||{}));
+  const feeIdByName=()=>Object.fromEntries(Object.entries(db.feeIds||{}));
+
+  async function getRows(table){
+    const {data,error}=await client.from(table).select('*');
+    if(error)throw new Error(table+': '+error.message);
+    return data||[];
+  }
+  async function putRows(table, rows, conflict='id'){
+    if(!rows.length)return;
+    const {error}=await client.from(table).upsert(rows,{onConflict:conflict});
+    if(error)throw new Error(table+': '+error.message);
+  }
+  function localStudentToCloud(student){
+    if(!student.dbId)student.dbId=uid();
+    const cId=classIdByName()[student.classe]||null;
+    return {
+      id:student.dbId, school_id:cloudSchoolId,
+      matricule:String(student.id||''), full_name:String(student.name||''),
+      class_id:cId, birth_date:student.birth||null,
+      sex:student.sex||null, parent_name:student.parent||null,
+      parent_phone:student.phone||null, address:student.address||null,
+      enrolment_date:student.enrol||null,
+      photo_url:(student.photo&&/^https?:\/\//i.test(student.photo))?student.photo:null,
+      academic_year_id:student.academicYearId||null,
+      archived:!!student.archived
+    };
+  }
+  function cloudStudentToLocal(row, classNameById){
+    return {
+      dbId:row.id, id:row.matricule||('LB-'+String(row.id).slice(0,6)),
+      name:row.full_name||'', classe:classNameById[row.class_id]||'',
+      parent:row.parent_name||'', phone:row.parent_phone||'',
+      birth:row.birth_date||'', sex:row.sex||'', address:row.address||'',
+      enrol:row.enrolment_date||'', photo:row.photo_url||null,
+      academicYearId:row.academic_year_id||null, archived:!!row.archived
+    };
+  }
+
+  async function loadCloudData(){
+    cloudStatus('Maka ny angon-drakitra ao amin’ny cloud…');
+    // Classes: create the school's standard levels only when the school has none yet.
+    let classRows=await getRows('lb_classes');
+    if(!classRows.length && window.lbRole==='Directeur'){
+      const seeds=classes.map(name=>({id:uid(),name,school_id:cloudSchoolId}));
+      await putRows('lb_classes',seeds,'school_id,name');
+      classRows=await getRows('lb_classes');
+    }
+    if(classRows.length){
+      db.classIds={};classRows.forEach(r=>db.classIds[r.name]=r.id);
+      classes=classRows.map(r=>r.name);
+    }
+
+    // Fees: preserve local defaults on a brand-new school, then establish cloud rows.
+    let feeRows=await getRows('lb_fees');
+    if(!feeRows.length && window.lbRole==='Directeur'){
+      const seedFees=Object.entries(db.fees||{}).map(([name,amount])=>({id:uid(),name,amount:safeNumber(amount),school_id:cloudSchoolId}));
+      await putRows('lb_fees',seedFees,'school_id,name');
+      feeRows=await getRows('lb_fees');
+    }
+    if(feeRows.length){
+      const localFees={...(db.fees||{})},pendingFees=new Set(window.lbDirty?.fees||[]);
+      db.feeIds={};db.fees={};feeRows.forEach(r=>{db.feeIds[r.name]=r.id;db.fees[r.name]=pendingFees.has(r.name)?safeNumber(localFees[r.name]):safeNumber(r.amount)});
+      pendingFees.forEach(name=>{if(!(name in db.fees)&&name in localFees)db.fees[name]=safeNumber(localFees[name])});
+    }
+
+    // Students: cloud is authoritative when records already exist. On first use,
+    // migrate the existing browser records once rather than discarding them.
+    const studentRows=await getRows('lb_students');
+    const classNameById=Object.fromEntries(classRows.map(r=>[r.id,r.name]));
+    if(!studentRows.length && db.students.length && ['Directeur','Secrétaire','Secretaire'].includes(window.lbRole)){
+      const migrated=db.students.map(localStudentToCloud);
+      await putRows('lb_students',migrated,'id');
+    }
+    const refreshedStudents=studentRows.length?studentRows:await getRows('lb_students');
+    if(refreshedStudents.length){
+      const active=[],archived=[];
+      const previousItems=[...(db.students||[]),...(db.archived||[])];
+      const previousByDbId=Object.fromEntries(previousItems.map(x=>[x.dbId||x.id,x]));
+      const pendingStudentKeys=new Set(window.lbDirty?.students||[]);
+      refreshedStudents.forEach(r=>{
+        const item=cloudStudentToLocal(r,classNameById);
+        // Student photos are still browser-local; preserve them when reloading cloud records.
+        const previous=previousByDbId[r.id]||previousByDbId[item.id];
+        if(!item.photo&&previous?.photo)item.photo=previous.photo;
+        // Keep unsynchronised local edits until the cloud write succeeds.
+        const pending=previousItems.find(x=>pendingStudentKeys.has(x.id)&&x.id===item.id);
+        const selected=pending||item;
+        ((pending?.archived)||r.archived?archived:active).push(selected);
+      });
+      previousItems.filter(x=>pendingStudentKeys.has(x.id)&&!refreshedStudents.some(r=>r.matricule===x.id)).forEach(x=>((x.archived)?archived:active).push(x));
+      db.students=active;db.archived=archived;
+    }
+
+    // Payments: retain individual instalments and map them to cloud student/fee UUIDs.
+    let paymentRows=await getRows('lb_payments');
+    if(!paymentRows.length && db.payments.length && ['Directeur','Secrétaire','Secretaire'].includes(window.lbRole)){
+      const studentByLocalId=Object.fromEntries([...db.students,...db.archived].map(x=>[x.id,x]));
+      const migratePayments=db.payments.map(p=>{
+        if(!p.dbId)p.dbId=uid();
+        const student=studentByLocalId[p.studentId];
+        return {id:p.dbId,school_id:cloudSchoolId,student_id:student?.dbId||null,
+          fee_id:db.feeIds?.[p.reason]||null,amount:safeNumber(p.amount),
+          payment_date:p.date||new Date().toISOString().slice(0,10),
+          payment_method:p.method||null,receipt_number:p.id||('REC-'+Date.now()),
+          note:p.note||null,created_by:cloudUserId};
+      }).filter(x=>x.student_id);
+      await putRows('lb_payments',migratePayments,'id');
+      paymentRows=await getRows('lb_payments');
+    }
+    if(paymentRows.length){
+      const localIdByDbId=Object.fromEntries([...db.students,...db.archived].map(x=>[x.dbId,x.id]));
+      const reasonByFeeId=Object.fromEntries(Object.entries(db.feeIds||{}).map(([k,v])=>[v,k]));
+      const cloudPayments=paymentRows.map(p=>({dbId:p.id,id:p.receipt_number||('REC-'+String(p.id).slice(0,8)),
+        studentId:localIdByDbId[p.student_id]||'',reason:reasonByFeeId[p.fee_id]||p.note||'Paiement',
+        amount:safeNumber(p.amount),date:p.payment_date,method:p.payment_method||'',note:p.note||''}));
+      const pendingPaymentKeys=new Set(window.lbDirty?.payments||[]);
+      const localPending=(db.payments||[]).filter(p=>pendingPaymentKeys.has(p.id));
+      db.payments=[...cloudPayments.filter(p=>!pendingPaymentKeys.has(p.id)),...localPending];
+    }
+
+    // Personnel and salaries are synchronised only for the Director role.
+    let staffRows=await getRows('lb_staff');
+    if(!staffRows.length && window.lbRole==='Directeur' && db.staff.length){
+      db.staff.forEach(x=>{if(!x.dbId)x.dbId=uid();if(x.salary!==undefined&&!x.payrollDbId)x.payrollDbId=uid()});
+      await putRows('lb_staff',db.staff.map(x=>({id:x.dbId,school_id:cloudSchoolId,full_name:x.name||'',job:x.job||null,phone:x.phone||null})),'id');
+      const migratedPayroll=db.staff.filter(x=>x.salary!==undefined).map(x=>({id:x.payrollDbId,school_id:cloudSchoolId,staff_id:x.dbId,monthly_salary:safeNumber(x.salary)}));
+      await putRows('lb_staff_payroll',migratedPayroll,'id');
+      staffRows=await getRows('lb_staff');
+    }
+    if(staffRows.length){
+      let payrollRows=[];
+      if(window.lbRole==='Directeur')payrollRows=await getRows('lb_staff_payroll');
+      const salaryByStaff=Object.fromEntries(payrollRows.map(x=>[x.staff_id,safeNumber(x.monthly_salary)]));
+      const cloudStaff=staffRows.map(x=>({dbId:x.id,name:x.full_name||'',job:x.job||'',phone:x.phone||'',salary:salaryByStaff[x.id]||0,
+        payrollDbId:payrollRows.find(y=>y.staff_id===x.id)?.id||null}));
+      const pendingStaffKeys=new Set(window.lbDirty?.staff||[]);
+      const localPending=(db.staff||[]).filter(x=>pendingStaffKeys.has(x.dbId||x.localKey||x.name));
+      const localPendingDbIds=new Set(localPending.map(x=>x.dbId).filter(Boolean));
+      db.staff=[...cloudStaff.filter(x=>!localPendingDbIds.has(x.dbId)),...localPending];
+    }
+
+    // Small setting currently supported in the interface.
+    const settingRows=await getRows('lb_settings');
+    const passSetting=settingRows.find(x=>x.key==='pass_mark');
+    if(passSetting&&!(window.lbDirty?.settings||[]).includes('pass_mark'))db.pass=safeNumber(passSetting.value);
+    localStorage.setItem('lb_data',JSON.stringify(db));
+    window.lbCloudReady=true;
+    cloudStatus('Voatahiry ao amin’ny Supabase ny données. Ny sary mbola tehirizina amin’ity navigateur ity aloha.');
+  }
+
+  async function syncCloudData(){
+    if(!window.lbCloudReady||!cloudSchoolId)return;
+    const role=window.lbRole,dirty=window.lbDirty||(window.lbDirty={students:[],payments:[],staff:[],fees:[],settings:[]});
+    const clearDirty=(type,keys)=>{dirty[type]=(dirty[type]||[]).filter(x=>!keys.includes(x));localStorage.setItem('lb_dirty',JSON.stringify(dirty));};
+    // Only changed rows are sent. This avoids overwriting another device's newer data.
+    if(role==='Directeur'&&(dirty.fees||[]).length){
+      const keys=[...dirty.fees];
+      const feeRows=keys.filter(name=>name in (db.fees||{})).map(name=>{
+        const id=db.feeIds[name]||uid();db.feeIds[name]=id;
+        return {id,name,amount:safeNumber(db.fees[name]),school_id:cloudSchoolId};
+      });
+      await putRows('lb_fees',feeRows,'id');clearDirty('fees',keys);
+    }
+    if(['Directeur','Secrétaire','Secretaire'].includes(role)&&(dirty.students||[]).length){
+      const keys=[...dirty.students],allStudents=[...(db.students||[]),...(db.archived||[])];
+      const changed=allStudents.filter(x=>keys.includes(x.id));
+      await putRows('lb_students',changed.map(localStudentToCloud),'id');
+      clearDirty('students',keys);
+    }
+    if(['Directeur','Secrétaire','Secretaire'].includes(role)&&(dirty.payments||[]).length){
+      const keys=[...dirty.payments],studentByLocalId=Object.fromEntries([...(db.students||[]),...(db.archived||[])].map(x=>[x.id,x]));
+      const changed=(db.payments||[]).filter(p=>keys.includes(p.id));
+      const paymentRows=changed.map(p=>{
+        if(!p.dbId)p.dbId=uid();
+        const student=studentByLocalId[p.studentId];
+        if(!student?.dbId)throw new Error('Tsy hita ny mombamomba an’ilay mpianatra amin’ity paiement ity.');
+        return {id:p.dbId,school_id:cloudSchoolId,student_id:student.dbId,fee_id:db.feeIds?.[p.reason]||null,
+          amount:safeNumber(p.amount),payment_date:p.date||new Date().toISOString().slice(0,10),
+          payment_method:p.method||null,receipt_number:p.id||('REC-'+String(p.dbId).slice(0,8)),note:p.note||null,created_by:cloudUserId};
+      });
+      await putRows('lb_payments',paymentRows,'id');clearDirty('payments',keys);
+    }
+    if(role==='Directeur'&&(dirty.staff||[]).length){
+      const keys=[...dirty.staff],changed=(db.staff||[]).filter(x=>keys.includes(x.dbId||x.localKey||x.name));
+      changed.forEach(x=>{if(!x.dbId)x.dbId=uid()});
+      const staffRows=changed.map(x=>({id:x.dbId,school_id:cloudSchoolId,full_name:x.name||'',job:x.job||null,phone:x.phone||null}));
+      await putRows('lb_staff',staffRows,'id');
+      const payrollRows=changed.filter(x=>x.salary!==undefined).map(x=>{
+        if(!x.payrollDbId)x.payrollDbId=uid();
+        return {id:x.payrollDbId,school_id:cloudSchoolId,staff_id:x.dbId,monthly_salary:safeNumber(x.salary)};
+      });
+      await putRows('lb_staff_payroll',payrollRows,'id');clearDirty('staff',keys);
+    }
+    if(role==='Directeur'&&(dirty.settings||[]).includes('pass_mark')){
+      await putRows('lb_settings',[{key:'pass_mark',value:String(db.pass??10),school_id:cloudSchoolId}],'school_id,key');
+      clearDirty('settings',['pass_mark']);
+    }
+    localStorage.setItem('lb_data',JSON.stringify(db));
+    cloudStatus(Object.values(dirty).some(v=>Array.isArray(v)&&v.length)?'Mbola misy fanovana miandry fandefasana ao amin’ny cloud.':'Voatahiry soa aman-tsara ao amin’ny cloud ny fanovana farany.');
+  }
+  window.lbSyncData=()=>{
+    const run=syncQueue.catch(()=>{}).then(syncCloudData);
+    syncQueue=run.catch(err=>{cloudStatus('Tsy tafaverina ao amin’ny cloud ny fanovana sasany : '+(err.message||'olana tsy fantatra.'),true);});
+    return run;
+  };
+
+  // Reload cloud records when the user returns to the app on another device/tab.
+  window.lbRefreshCloudData=async()=>{
+    if(!window.lbCloudReady||!cloudSchoolId||refreshInProgress)return;
+    refreshInProgress=true;
+    try{await loadCloudData();if(typeof render==='function')render();}
+    catch(err){cloudStatus('Tsy afaka naka ny vaovao farany tao amin’ny cloud : '+(err.message||'jereo ny connexion.'),true);}
+    finally{refreshInProgress=false;}
+  };
+
+  async function activate(session){
+    if(!session){
+      activeUserId=null;window.lbCloudReady=false;window.lbSchoolId=null;
+      document.body.classList.remove('authenticated');gate.classList.remove('hidden');return;
+    }
+    if(activeUserId===session.user.id&&window.lbCloudReady){await window.lbRefreshCloudData();return;}
+    if(activationInProgress)return;
+    activationInProgress=true;
+    try{
+      let {data:profile,error}=await client.from('lb_profiles').select('email,full_name,role,active,school_id').eq('user_id',session.user.id).maybeSingle();
+      let profileCreationError=null;
+      // Si le compte vient du formulaire d’inscription, créer le profil Directeur après confirmation e-mail.
+      const meta=session.user.user_metadata||{};
+      if(!error&&!profile&&meta.school_name&&meta.full_name){
+        const {error:createError}=await client.rpc('lb_create_school_for_current_user',{p_school_name:String(meta.school_name),p_full_name:String(meta.full_name)});
+        if(!createError){const retry=await client.from('lb_profiles').select('email,full_name,role,active,school_id').eq('user_id',session.user.id).maybeSingle();profile=retry.data;error=retry.error;}
+        else {profileCreationError=createError.message||'Erreur SQL non précisée';console.warn('Création automatique du profil Directeur:',profileCreationError);}
+      }
+      if(error||!profile||profile.active!==true||!profile.school_id){
+        await client.auth.signOut();document.body.classList.remove('authenticated');gate.classList.remove('hidden');
+        let reason='Ce compte ne possède pas encore de profil scolaire actif.';
+        if(error)reason='Erreur de lecture du profil : '+error.message;
+        else if(profile&&!profile.active)reason='Ce profil est désactivé. Contactez le responsable de l’école.';
+        else if(profile&&!profile.school_id)reason='Le profil existe mais tsy mbola mifandray amin’ny sekoly (school_id manquant).';
+        else if(profileCreationError)reason='Le compte existe, mais Supabase n’a pas pu créer l’école et le profil Directeur : '+profileCreationError+'. Vérifiez la fonction SQL lb_create_school_for_current_user et ses droits EXECUTE.';
+        else reason+=' Utilisez « Créer mon école » avec une adresse e-mail neuve si vous êtes le premier Directeur, ou demandez au Directeur de vérifier votre accès.';
+        showError(reason);return;
+      }
+      window.lbRole=profile.role;window.lbSchoolId=profile.school_id;
+      cloudSchoolId=profile.school_id;cloudUserId=session.user.id;
+      const {data:school,error:schoolError}=await client.from('lb_schools').select('name').eq('id',profile.school_id).maybeSingle();
+      window.lbSchoolName=(!schoolError&&school?.name)||'Établissement';
+      document.querySelectorAll('.brand').forEach(el=>el.textContent=window.lbSchoolName);
+      document.getElementById('role').textContent=profile.full_name||profile.role;
+      document.body.classList.add('authenticated');gate.classList.add('hidden');
+      try{await loadCloudData();activeUserId=session.user.id;}
+      catch(err){window.lbCloudReady=false;cloudStatus('Tafiditra ianao, saingy tsy voaray ny données cloud : '+(err.message||'jereo ny connexion sy ny politique RLS.'),true);}
+      if(typeof render==='function')render();
+    }finally{activationInProgress=false;}
+  }
+  resetPasswordForm.addEventListener('submit',async e=>{
+    e.preventDefault();errorBox.style.display='none';
+    const password=document.getElementById('newPassword').value;
+    const confirmation=document.getElementById('confirmNewPassword').value;
+    if(password.length<8){showError('Le mot de passe doit contenir au moins 8 caractères.');return;}
+    if(password!==confirmation){showError('Les deux mots de passe ne correspondent pas.');return;}
+    resetPasswordBtn.disabled=true;resetPasswordBtn.textContent='Enregistrement…';
+    try{
+      const {error}=await client.auth.updateUser({password});
+      if(error)throw error;
+      passwordRecoveryInProgress=false;
+      await client.auth.signOut();
+      document.body.classList.remove('authenticated');gate.classList.remove('hidden');
+      showAuthPanel('loginPanel');
+      document.getElementById('loginPassword').value='';
+      showError('Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter avec le nouveau mot de passe.');
+    }catch(err){showError('Impossible de modifier le mot de passe : '+(err.message||'le lien a peut-être expiré. Demandez un nouveau lien.'));}
+    finally{resetPasswordBtn.disabled=false;resetPasswordBtn.textContent='Enregistrer le nouveau mot de passe';}
+  });
+  loginForm.addEventListener('submit',async e=>{
+    e.preventDefault();errorBox.style.display='none';loginBtn.disabled=true;loginBtn.textContent='Connexion…';
+    const email=document.getElementById('loginEmail').value.trim();
+    const password=document.getElementById('loginPassword').value;
+    try{
+      const {data,error}=await client.auth.signInWithPassword({email,password});
+      if(error){showError('Connexion impossible : '+error.message);return;}
+      await activate(data.session);
+    }catch(err){showError('Erreur pendant la connexion : '+(err.message||'veuillez réessayer.'));}
+    finally{loginBtn.disabled=false;loginBtn.textContent='Se connecter';}
+  });
+  registerForm.addEventListener('submit',async e=>{
+    e.preventDefault();errorBox.style.display='none';registerBtn.disabled=true;registerBtn.textContent='Création…';registrationInProgress=true;
+    const fullName=document.getElementById('regFullName').value.trim();
+    const schoolName=document.getElementById('regSchoolName').value.trim();
+    const email=document.getElementById('regEmail').value.trim();
+    const password=document.getElementById('regPassword').value;
+    try{
+      const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName,school_name:schoolName}}});
+      if(error){showError('Inscription impossible : '+error.message);return;}
+      // Supabase may return a user with no identities when the e-mail already exists.
+      if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+        showError('Cette adresse e-mail est déjà utilisée. Pour créer une nouvelle école, utilisez une autre adresse e-mail. Si vous avez déjà un compte pour cette école, revenez à Connexion.');return;
+      }
+      if(data.session){
+        const {error:createError}=await client.rpc('lb_create_school_for_current_user',{p_school_name:schoolName,p_full_name:fullName});
+        if(createError){showError('Le compte a été créé, mais Supabase n’a pas pu créer le profil Directeur : '+createError.message+'. Ne recommencez pas avec la même adresse e-mail. Connectez-vous à nouveau après correction du problème.');return;}
+        document.getElementById('loginEmail').value=email;document.getElementById('loginPassword').value=password;
+        await activate(data.session);
+      }else{
+        document.getElementById('loginEmail').value=email;
+        document.getElementById('registerPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');
+        showError('Étape 1 terminée : compte créé. Ouvrez l’e-mail de confirmation (vérifiez aussi les courriers indésirables). Après confirmation, revenez dans ce même fichier HERNAH CLASSE et connectez-vous avec cette adresse et ce mot de passe. Le profil Directeur et l’école seront créés lors de cette première connexion.');
+      }
+    }catch(err){showError('Erreur pendant l’inscription : '+(err.message||'veuillez réessayer.'));}
+    finally{registrationInProgress=false;registerBtn.disabled=false;registerBtn.textContent='Créer mon école et mon compte';}
+  });
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'){
+      passwordRecoveryInProgress=true;
+      document.body.classList.remove('authenticated');gate.classList.remove('hidden');
+      showAuthPanel('resetPasswordPanel');
+      showError('Lien de récupération validé. Saisissez votre nouveau mot de passe ci-dessous.');
+      return;
+    }
+    if(event==='SIGNED_OUT')passwordRecoveryInProgress=false;
+    setTimeout(()=>{if(!registrationInProgress&&!passwordRecoveryInProgress)activate(session);},0);
+  });
+  window.addEventListener('focus',()=>window.lbRefreshCloudData?.());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')window.lbRefreshCloudData?.();});
+  window.signOutApp=async()=>{
+    window.lbCloudReady=false;activeUserId=null;cloudSchoolId=null;cloudUserId=null;window.lbRole=null;
+    await client.auth.signOut();document.body.classList.remove('authenticated');gate.classList.remove('hidden');
+    document.getElementById('loginPassword').value='';
+  };
+  client.auth.getSession().then(({data})=>activate(data.session));
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA:', err));
+  });
+}
+</script>
+</body></html>
