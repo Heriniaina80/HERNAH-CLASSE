@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HERNAH CLASSE — Gestion scolaire</title>
+<meta name="theme-color" content="#17183f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
 :root{--navy:#17183f;--teal:#159fae;--bg:#f4f6fa;--ink:#20243b;--muted:#737b91;--line:#e7eaf1}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 Inter,system-ui,Arial;color:var(--ink)}
@@ -223,7 +230,14 @@ $('#payf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),payment=
 function printReceipt(id){
 let p=db.payments.find(x=>x.id===id);if(!p)return;let s=db.students.find(x=>x.id===p.studentId);
 let w=window.open('','_blank','width=720,height=720');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer le reçu.');return}
-w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ${esc(p.id)}</title><style>body{font:16px Arial;padding:36px;color:#222}.receipt{max-width:620px;margin:auto;border:2px solid #159fae;padding:28px}h1{color:#17183f}small{color:#666}.line{border-bottom:1px solid #ddd;padding:12px 0}.amount{font-size:24px;font-weight:bold;color:#159fae;margin:20px 0}@media print{button{display:none}}</style></head><body><div class="receipt"><h1>${esc(window.lbSchoolName||'Établissement')}</h1><small>Reçu de paiement scolaire</small><div class="line"><b>N° reçu :</b> ${esc(p.id)}</div><div class="line"><b>Date :</b> ${esc(p.date)}</div><div class="line"><b>Élève :</b> ${esc(s?.name||'—')} (${esc(s?.classe||'—')})</div><div class="line"><b>Motif :</b> ${esc(p.reason)}</div><div class="amount">${money(p.amount)}</div><div class="line"><b>Mode :</b> ${esc(p.method)}</div><div class="line"><b>Remarque :</b> ${esc(p.note||'—')}</div><p>Merci pour votre paiement.</p><button onclick="window.print()">Imprimer</button></div></body></html>`);w.document.close();
+w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ${esc(p.id)}</title><style>body{font:16px Arial;padding:36px;color:#222}.receipt{max-width:620px;margin:auto;border:2px solid #159fae;padding:28px}h1{color:#17183f}small{color:#666}.line{border-bottom:1px solid #ddd;padding:12px 0}.amount{font-size:24px;font-weight:bold;color:#159fae;margin:20px 0}@media print{button{display:none}}</style></head><body><div class="receipt"><h1>${esc(window.lbSchoolName||'Établissement')}</h1><small>Reçu de paiement scolaire</small><div class="line"><b>N° reçu :</b> ${esc(p.id)}</div><div class="line"><b>Date :</b> ${esc(p.date)}</div><div class="line"><b>Élève :</b> ${esc(s?.name||'—')} (${esc(s?.classe||'—')})</div><div class="line"><b>Motif :</b> ${esc(p.reason)}</div><div class="amount">${money(p.amount)}</div><div class="line"><b>Mode :</b> ${esc(p.method)}</div><div class="line"><b>Remarque :</b> ${esc(p.note||'—')}</div><p>Merci pour votre paiement.</p><button onclick="window.print()">Imprimer</button></div><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA:', err));
+  });
+}
+</script>
+</body></html>`);w.document.close();
 }
 function feeForm(){if(window.lbRole!=='Directeur')return;openModal(`<h2>Configuration des tarifs</h2><form id="ff">${Object.entries(db.fees).map(([k,v],i)=>`<div class="field"><label>${k} (Ar)</label><input name="f${i}" type="number" min="0" value="${v}"></div>`).join('')}<br><button class="primary">Enregistrer les tarifs</button></form>`);$('#ff').onsubmit=e=>{e.preventDefault();Object.keys(db.fees).forEach((k,i)=>{db.fees[k]=Number(new FormData(e.target).get('f'+i)||0);markCloudDirty('fees',k)});closeModal();save()}}
 function staffForm(){if(window.lbRole!=='Directeur')return;openModal(`<h2>Ajouter un membre du personnel</h2><form id="tf"><div class="field"><label>Nom complet</label><input name="name" required></div><div class="field"><label>Fonction</label><input name="job" required></div><div class="field"><label>Salaire mensuel (Ar)</label><input name="salary" type="number" min="0"></div><br><button class="primary">Enregistrer</button></form>`);$('#tf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),record={localKey:'LOCAL-'+Date.now(),name:f.get('name'),job:f.get('job'),salary:Number(f.get('salary')||0)};db.staff.push(record);markCloudDirty('staff',record.localKey);closeModal();save()}}
@@ -257,6 +271,7 @@ render();
   let activeUserId = null;
   let activationInProgress = false;
   let syncQueue = Promise.resolve();
+  let refreshInProgress = false;
 
   function showError(message){ errorBox.textContent=message; errorBox.style.display='block'; }
   function cloudStatus(message, isError=false){
@@ -476,12 +491,21 @@ render();
     return run;
   };
 
+  // Reload cloud records when the user returns to the app on another device/tab.
+  window.lbRefreshCloudData=async()=>{
+    if(!window.lbCloudReady||!cloudSchoolId||refreshInProgress)return;
+    refreshInProgress=true;
+    try{await loadCloudData();if(typeof render==='function')render();}
+    catch(err){cloudStatus('Tsy afaka naka ny vaovao farany tao amin’ny cloud : '+(err.message||'jereo ny connexion.'),true);}
+    finally{refreshInProgress=false;}
+  };
+
   async function activate(session){
     if(!session){
       activeUserId=null;window.lbCloudReady=false;window.lbSchoolId=null;
       document.body.classList.remove('authenticated');gate.classList.remove('hidden');return;
     }
-    if(activeUserId===session.user.id&&window.lbCloudReady)return;
+    if(activeUserId===session.user.id&&window.lbCloudReady){await window.lbRefreshCloudData();return;}
     if(activationInProgress)return;
     activationInProgress=true;
     try{
@@ -554,6 +578,8 @@ render();
     finally{registrationInProgress=false;registerBtn.disabled=false;registerBtn.textContent='Créer mon école et mon compte';}
   });
   client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(!registrationInProgress)activate(session);},0);});
+  window.addEventListener('focus',()=>window.lbRefreshCloudData?.());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')window.lbRefreshCloudData?.();});
   window.signOutApp=async()=>{
     window.lbCloudReady=false;activeUserId=null;cloudSchoolId=null;cloudUserId=null;window.lbRole=null;
     await client.auth.signOut();document.body.classList.remove('authenticated');gate.classList.remove('hidden');
@@ -561,5 +587,12 @@ render();
   };
   client.auth.getSession().then(({data})=>activate(data.session));
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA:', err));
+  });
+}
 </script>
 </body></html>
