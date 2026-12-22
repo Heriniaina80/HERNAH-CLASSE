@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
 :root{--navy:#17183f;--teal:#159fae;--bg:#f4f6fa;--ink:#20243b;--muted:#737b91;--line:#e7eaf1}
-*{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden}body{margin:0;background:var(--bg);font:15px/1.45 Inter,system-ui,Arial;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 Inter,system-ui,Arial;color:var(--ink)}
 .app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.side{background:var(--navy);color:white;padding:24px 16px}
 .brand{font-size:23px;font-weight:800;letter-spacing:.06em}.sub{font-size:11px;color:#b9c5d8;letter-spacing:.12em;margin-top:3px}
 nav{margin-top:28px;display:grid;gap:6px}nav button{border:0;background:transparent;color:#dce2f0;text-align:left;padding:12px;border-radius:10px;cursor:pointer;font:inherit}nav button.active,nav button:hover{background:var(--teal);color:white}
@@ -26,15 +26,16 @@ input,select{border:1px solid var(--line);padding:10px 11px;border-radius:9px;fo
 
 .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#eaf2f5;display:inline-grid;place-items:center;vertical-align:middle;margin-right:8px}
 .studentname{display:flex;align-items:center;min-width:170px}.smallbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;margin-right:4px}.photo-preview{width:104px;height:104px;border-radius:12px;object-fit:cover;background:#eef1f6;border:1px dashed #cbd2df;display:block}
+.school-logo{width:96px;height:96px;object-fit:contain;border:1px solid var(--line);border-radius:14px;background:#fff;padding:6px}.profile-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{padding:16px}.brand{font-size:19px}nav{display:flex;overflow:auto;margin-top:16px}nav button{white-space:nowrap;padding:9px 11px}.main{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.auth-card{padding:22px 20px;border-radius:16px}.auth-card h1{font-size:23px}.cards{grid-template-columns:1fr 1fr}.metric{font-size:22px}.formgrid{grid-template-columns:1fr}.main{padding:13px}.top{align-items:flex-start;flex-direction:column}table{min-width:560px}.tablewrap{overflow:auto}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr}.metric{font-size:22px}.formgrid{grid-template-columns:1fr}.main{padding:13px}.top{align-items:flex-start;flex-direction:column}table{min-width:560px}.tablewrap{overflow:auto}}
 
 /* Authentification sécurisée */
 body:not(.authenticated) .app{display:none}
 #authGate{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#17183f,#159fae)}
 #authGate.hidden{display:none}
-.auth-card{background:#fff;width:min(430px,calc(100vw - 32px));padding:30px;border-radius:18px;box-shadow:0 18px 55px #10152c40}
+.auth-card{background:#fff;width:min(430px,100%);padding:30px;border-radius:18px;box-shadow:0 18px 55px #10152c40}
 .auth-card h1{color:#17183f;margin:0 0 6px}.auth-card .subline{color:#737b91;margin:0 0 22px}
 .auth-card label{display:block;font-size:13px;color:#737b91;margin:12px 0 5px}
 .auth-card button{width:100%;margin-top:18px}.auth-error{color:#b42318;background:#fff0ee;padding:10px;border-radius:8px;margin-top:12px;font-size:13px;display:none}
@@ -124,7 +125,7 @@ c.innerHTML='<div class="section"><div><h2>Suivi financier</h2><div class="muted
 if(page==='Personnel'){let can=role==='Directeur';c.innerHTML=`<div class="section"><h2>Personnel</h2>${can?'<button class="primary" onclick="staffForm()">+ Ajouter personnel</button>':''}</div><div class="panel">${db.staff.length?`<table><thead><tr><th>Nom</th><th>Fonction</th>${can?'<th>Salaire mensuel</th>':''}</tr></thead><tbody>${db.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.job)}</td>${can?`<td>${money(s.salary)}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun membre du personnel enregistré.</div>'}<p class="muted">${can?'Les salaires sont visibles uniquement dans le rôle Directeur dans cette maquette.':'Les informations salariales ne sont pas affichées.'}</p></div>`}
 if(page==='Notes'){c.innerHTML=`<div class="section"><h2>Notes & bulletins</h2></div><div class="panel"><p>Barème : <b>/20</b> · Moyenne de passage : <b>modifiable dans les paramètres</b></p><p class="muted">Les matières, coefficients, calcul pondéré et génération PDF seront intégrés dans l'étape pédagogique.</p></div>`}
 if(page==='Présences'){c.innerHTML=`<div class="section"><h2>Présences & absences</h2></div><div class="panel"><p>Les enseignants pourront marquer Présent, Absent ou En retard pour leurs classes attribuées.</p><p class="muted">Le registre journalier et l'historique seront ajoutés dans une prochaine étape.</p></div>`}
-if(page==='Paramètres'){let can=role==='Directeur';c.innerHTML=`<div class="section"><h2>Paramètres de l'établissement</h2></div><div class="panel"><p><b>École :</b> ${esc(window.lbSchoolName||'Établissement')}</p><p><b>Année scolaire :</b> 2026–2027</p><p><b>Barème :</b> /20</p><p><b>Moyenne de passage :</b> configurable</p><p><b>Classes :</b> ${classes.join(', ')}</p>${can?'<button class="primary" onclick="passForm()">Modifier moyenne de passage</button>':'<p class="muted">Modification réservée au Directeur.</p>'}</div>`}
+if(page==='Paramètres'){let can=role==='Directeur';let prof=window.lbSchoolProfileSettings||{};c.innerHTML=`<div class="section"><h2>Paramètres de l'établissement</h2></div><div class="panel"><div class="profile-head">${window.lbSchoolLogoUrl?`<img class="school-logo" src="${esc(window.lbSchoolLogoUrl)}" alt="Logo de l'école">`:'<div class="school-logo" style="display:grid;place-items:center;color:#8992a7">LOGO</div>'}<div><h2>${esc(window.lbSchoolName||'Établissement')}</h2><p class="muted">${esc(window.lbDirectorName||'Nom du Directeur non renseigné')}</p><p class="muted">${esc(prof.address||'Adresse non renseignée')} · ${esc(prof.phone||'Téléphone non renseigné')}</p></div></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><p><b>Année scolaire :</b> 2026–2027</p><p><b>Barème :</b> /20</p><p><b>Moyenne de passage :</b> ${db.pass??10}/20</p><p><b>Classes :</b> ${classes.join(', ')}</p><div class="actions">${can?'<button class="primary" onclick="schoolProfileForm()">Modifier le profil de l’établissement</button><button class="secondary" onclick="passForm()">Modifier moyenne de passage</button>':'<span class="muted">Modification du profil réservée au Directeur.</span>'}</div></div>`}
 }
 function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openModal(s){$('#modalbody').innerHTML=s;$('#modal').classList.remove('hidden')}
@@ -230,10 +231,59 @@ $('#payf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),payment=
 function printReceipt(id){
 let p=db.payments.find(x=>x.id===id);if(!p)return;let s=db.students.find(x=>x.id===p.studentId);
 let w=window.open('','_blank','width=720,height=720');if(!w){alert('Autorisez les fenêtres pop-up pour imprimer le reçu.');return}
-w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ${esc(p.id)}</title><style>body{font:16px Arial;padding:36px;color:#222}.receipt{max-width:620px;margin:auto;border:2px solid #159fae;padding:28px}h1{color:#17183f}small{color:#666}.line{border-bottom:1px solid #ddd;padding:12px 0}.amount{font-size:24px;font-weight:bold;color:#159fae;margin:20px 0}@media print{button{display:none}}</style></head><body><div class="receipt"><h1>${esc(window.lbSchoolName||'Établissement')}</h1><small>Reçu de paiement scolaire</small><div class="line"><b>N° reçu :</b> ${esc(p.id)}</div><div class="line"><b>Date :</b> ${esc(p.date)}</div><div class="line"><b>Élève :</b> ${esc(s?.name||'—')} (${esc(s?.classe||'—')})</div><div class="line"><b>Motif :</b> ${esc(p.reason)}</div><div class="amount">${money(p.amount)}</div><div class="line"><b>Mode :</b> ${esc(p.method)}</div><div class="line"><b>Remarque :</b> ${esc(p.note||'—')}</div><p>Merci pour votre paiement.</p><button onclick="window.print()">Imprimer</button></div></body></html>`);w.document.close();
+w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ${esc(p.id)}</title><style>body{font:16px Arial;padding:36px;color:#222}.receipt{max-width:620px;margin:auto;border:2px solid #159fae;padding:28px}h1{color:#17183f}small{color:#666}.line{border-bottom:1px solid #ddd;padding:12px 0}.amount{font-size:24px;font-weight:bold;color:#159fae;margin:20px 0}@media print{button{display:none}}</style></head><body><div class="receipt"><h1>${esc(window.lbSchoolName||'Établissement')}</h1><small>Reçu de paiement scolaire</small><div class="line"><b>N° reçu :</b> ${esc(p.id)}</div><div class="line"><b>Date :</b> ${esc(p.date)}</div><div class="line"><b>Élève :</b> ${esc(s?.name||'—')} (${esc(s?.classe||'—')})</div><div class="line"><b>Motif :</b> ${esc(p.reason)}</div><div class="amount">${money(p.amount)}</div><div class="line"><b>Mode :</b> ${esc(p.method)}</div><div class="line"><b>Remarque :</b> ${esc(p.note||'—')}</div><p>Merci pour votre paiement.</p><button onclick="window.print()">Imprimer</button></div><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA:', err));
+  });
+}
+<\/script>
+</body></html>`);w.document.close();
 }
 function feeForm(){if(window.lbRole!=='Directeur')return;openModal(`<h2>Configuration des tarifs</h2><form id="ff">${Object.entries(db.fees).map(([k,v],i)=>`<div class="field"><label>${k} (Ar)</label><input name="f${i}" type="number" min="0" value="${v}"></div>`).join('')}<br><button class="primary">Enregistrer les tarifs</button></form>`);$('#ff').onsubmit=e=>{e.preventDefault();Object.keys(db.fees).forEach((k,i)=>{db.fees[k]=Number(new FormData(e.target).get('f'+i)||0);markCloudDirty('fees',k)});closeModal();save()}}
 function staffForm(){if(window.lbRole!=='Directeur')return;openModal(`<h2>Ajouter un membre du personnel</h2><form id="tf"><div class="field"><label>Nom complet</label><input name="name" required></div><div class="field"><label>Fonction</label><input name="job" required></div><div class="field"><label>Salaire mensuel (Ar)</label><input name="salary" type="number" min="0"></div><br><button class="primary">Enregistrer</button></form>`);$('#tf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),record={localKey:'LOCAL-'+Date.now(),name:f.get('name'),job:f.get('job'),salary:Number(f.get('salary')||0)};db.staff.push(record);markCloudDirty('staff',record.localKey);closeModal();save()}}
+function schoolProfileForm(){
+if(window.lbRole!=='Directeur'){alert('La modification du profil est réservée au Directeur.');return;}
+const p=window.lbSchoolProfileSettings||{};
+openModal(`<h2>Profil de l’établissement</h2><p class="muted">Ces informations seront enregistrées dans le cloud et accessibles sur les appareils connectés à cette école.</p><form id="schoolProfileForm"><div class="field"><label>Nom de l’établissement</label><input name="schoolName" maxlength="160" required value="${esc(window.lbSchoolName||'')}"></div><div class="field"><label>Nom complet du Directeur</label><input name="directorName" maxlength="120" required value="${esc(window.lbDirectorName||'')}"></div><div class="formgrid"><div class="field"><label>Adresse</label><input name="address" maxlength="240" value="${esc(p.address||'')}"></div><div class="field"><label>Téléphone</label><input name="phone" maxlength="40" value="${esc(p.phone||'')}"></div></div><div class="field"><label>Adresse e-mail de l’établissement</label><input name="email" type="email" maxlength="160" value="${esc(p.email||'')}"></div><div class="field"><label>Logo de l’établissement (PNG, JPG ou WEBP — 2 Mo maximum)</label><input id="schoolLogoFile" name="logo" type="file" accept="image/png,image/jpeg,image/webp"></div><p class="muted">${window.lbSchoolLogoUrl?'Un logo est actuellement enregistré.':'Aucun logo enregistré pour le moment.'}</p><div class="actions"><button class="primary" id="saveSchoolProfileBtn">Enregistrer le profil</button><button type="button" class="secondary" onclick="closeModal()">Annuler</button></div></form>`);
+$('#schoolProfileForm').onsubmit=saveSchoolProfile;
+}
+async function saveSchoolProfile(e){
+ e.preventDefault();
+ if(window.lbRole!=='Directeur'){alert('Action réservée au Directeur.');return;}
+ const client=window.lbSupabase,schoolId=window.lbSchoolId,userId=window.lbUserId;
+ if(!client||!schoolId||!userId){alert('Tsy mbola vonona ny connexion cloud. Avereno idirana azafady.');return;}
+ const form=e.target,fd=new FormData(form),btn=document.getElementById('saveSchoolProfileBtn');
+ const schoolName=String(fd.get('schoolName')||'').trim(),directorName=String(fd.get('directorName')||'').trim();
+ const file=document.getElementById('schoolLogoFile').files[0];
+ if(!schoolName||!directorName){alert('Fenoy ny anaran’ny sekoly sy ny anaran’ny Directeur.');return;}
+ if(file&&(file.size>2*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))){alert('Ny logo dia tsy maintsy PNG, JPG na WEBP ary tsy mihoatra ny 2 Mo.');return;}
+ btn.disabled=true;btn.textContent='Enregistrement…';
+ try{
+   const {error:schoolError}=await client.from('lb_schools').update({name:schoolName}).eq('id',schoolId);
+   if(schoolError)throw schoolError;
+   const {error:profileError}=await client.from('lb_profiles').update({full_name:directorName}).eq('user_id',userId);
+   if(profileError)throw profileError;
+   const settings={address:String(fd.get('address')||'').trim(),phone:String(fd.get('phone')||'').trim(),email:String(fd.get('email')||'').trim()};
+   if(file){
+     const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+     const path=schoolId+'/logo.'+ext;
+     const {error:uploadError}=await client.storage.from('school-logos').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+     if(uploadError)throw uploadError;
+     settings.logo_path=path;
+   }
+   const rows=Object.entries(settings).map(([key,value])=>({school_id:schoolId,key:'school_'+key,value}));
+   const {error:settingsError}=await client.from('lb_settings').upsert(rows,{onConflict:'school_id,key'});
+   if(settingsError)throw settingsError;
+   window.lbSchoolName=schoolName;window.lbDirectorName=directorName;window.lbSchoolProfileSettings={...(window.lbSchoolProfileSettings||{}),...settings};
+   document.querySelectorAll('.brand').forEach(el=>el.textContent=schoolName);
+   document.getElementById('role').textContent=directorName;
+   if(settings.logo_path){const {data:signed,error:signedError}=await client.storage.from('school-logos').createSignedUrl(settings.logo_path,3600);if(!signedError&&signed?.signedUrl)window.lbSchoolLogoUrl=signed.signedUrl;}
+   closeModal();render();
+   window.lbSetCloudStatus?.('Voatahiry ao amin’ny cloud ny mombamomba ny sekoly.');
+ }catch(err){alert('Tsy voatahiry ny profil : '+(err.message||'olana tsy fantatra.'));}
+ finally{if(document.getElementById('saveSchoolProfileBtn')){btn.disabled=false;btn.textContent='Enregistrer le profil';}}
+}
 function passForm(){openModal(`<h2>Moyenne de passage</h2><form id="pf"><div class="field"><label>Seuil sur 20</label><input name="pass" type="number" min="0" max="20" step=".25" value="${db.pass??10}"></div><br><button class="primary">Enregistrer</button></form>`);$('#pf').onsubmit=e=>{e.preventDefault();db.pass=Number(new FormData(e.target).get('pass'));markCloudDirty('settings','pass_mark');closeModal();save()}}
 render();
 </script>
@@ -423,9 +473,12 @@ render();
     const settingRows=await getRows('lb_settings');
     const passSetting=settingRows.find(x=>x.key==='pass_mark');
     if(passSetting&&!(window.lbDirty?.settings||[]).includes('pass_mark'))db.pass=safeNumber(passSetting.value);
+    const schoolSettings={};settingRows.filter(x=>String(x.key||'').startsWith('school_')).forEach(x=>schoolSettings[String(x.key).slice(7)]=x.value||'');
+    window.lbSchoolProfileSettings=schoolSettings;window.lbSchoolLogoUrl=null;
+    if(schoolSettings.logo_path){const {data:logoData,error:logoError}=await client.storage.from('school-logos').createSignedUrl(schoolSettings.logo_path,3600);if(!logoError&&logoData?.signedUrl)window.lbSchoolLogoUrl=logoData.signedUrl;}
     localStorage.setItem('lb_data',JSON.stringify(db));
     window.lbCloudReady=true;
-    cloudStatus('Voatahiry ao amin’ny Supabase ny données. Ny sary mbola tehirizina amin’ity navigateur ity aloha.');
+    cloudStatus('Voatahiry ao amin’ny Supabase ny données.');
   }
 
   async function syncCloudData(){
@@ -522,9 +575,9 @@ render();
         showError(reason);return;
       }
       window.lbRole=profile.role;window.lbSchoolId=profile.school_id;
-      cloudSchoolId=profile.school_id;cloudUserId=session.user.id;
+      cloudSchoolId=profile.school_id;cloudUserId=session.user.id;window.lbUserId=session.user.id;
       const {data:school,error:schoolError}=await client.from('lb_schools').select('name').eq('id',profile.school_id).maybeSingle();
-      window.lbSchoolName=(!schoolError&&school?.name)||'Établissement';
+      window.lbSchoolName=(!schoolError&&school?.name)||'Établissement';window.lbDirectorName=profile.full_name||'';
       document.querySelectorAll('.brand').forEach(el=>el.textContent=window.lbSchoolName);
       document.getElementById('role').textContent=profile.full_name||profile.role;
       document.body.classList.add('authenticated');gate.classList.add('hidden');
