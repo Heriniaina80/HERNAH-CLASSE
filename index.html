@@ -104,6 +104,43 @@ body:not(.authenticated) .app{display:none}
 .auth-link{display:block;width:100%;border:0;background:transparent;color:#157f8b;font-weight:650;padding:8px;margin-top:8px;text-decoration:underline}
 .auth-link:hover{color:#17183f}
 #registerPanel h1{font-size:25px}.signout{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;color:var(--ink)}
+
+/* HERNAH CLASSE — Colorful professional refresh */
+:root{--navy:#20245f;--teal:#0ea5a4;--bg:#f5f6ff;--ink:#242746;--muted:#747b98;--line:#e8e9f4;--violet:#7257d9;--pink:#ef6b9a;--blue:#4d8fe8;--mint:#25b99a}
+body{background:radial-gradient(ellipse at 85% 0%,#eeeaff 0,transparent 34%),var(--bg)}
+.app{grid-template-columns:258px minmax(0,1fr)}
+.side{background:linear-gradient(165deg,#25245f 0%,#343b86 58%,#167f91 100%);padding:27px 17px;box-shadow:8px 0 28px #25245f12;position:relative;z-index:2}
+.brand{font-size:22px;letter-spacing:.045em}.sub{color:#d3d8ff}
+nav{margin-top:32px;gap:8px}
+nav button{padding:12px 13px;border:1px solid transparent;border-radius:12px;transition:background .18s,transform .18s}
+nav button.active{background:linear-gradient(110deg,#ef6b9a,#8a62e8);box-shadow:0 6px 16px #17183f35}
+nav button:hover{background:#ffffff20;transform:translateX(2px)}
+.main{padding:30px;max-width:1500px}.top{margin-bottom:22px}
+h1{color:var(--navy);font-weight:800;letter-spacing:-.025em}
+.role{background:#f0edff;color:#5b48b8;border-color:#e2dcff;font-weight:700}
+.cards{gap:16px}
+.card,.panel{border:1px solid #e9e8f5;border-radius:18px;box-shadow:0 7px 22px #27265f0b;transition:transform .18s,box-shadow .18s}
+.card:hover,.panel:hover{box-shadow:0 10px 28px #27265f12}
+.card{position:relative;overflow:hidden}
+.cards .card:nth-child(4n+1){border-top:4px solid var(--violet)}
+.cards .card:nth-child(4n+2){border-top:4px solid var(--pink)}
+.cards .card:nth-child(4n+3){border-top:4px solid var(--blue)}
+.cards .card:nth-child(4n+4){border-top:4px solid var(--mint)}
+.metric{color:var(--navy);font-weight:800}
+.section{margin-top:28px}.section h2,.panel h2{color:var(--navy);font-weight:750}
+.primary{background:linear-gradient(110deg,#7257d9,#ed6c9c);border-radius:11px;box-shadow:0 5px 13px #7257d930;transition:filter .18s,transform .18s}
+.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.secondary,.smallbtn{border-color:#e3e3f0;border-radius:10px}
+input,select{border-color:#e2e4f1;border-radius:10px}
+input:focus,select:focus{outline:3px solid #7257d925;border-color:#8068df}
+.notice{background:linear-gradient(100deg,#e9f8f6,#f0edff);color:#375d82;border:1px solid #e0e9f7}
+.dashboard-school{background:linear-gradient(135deg,#fff 0%,#f2efff 55%,#e9f9f8 100%);border-color:#e5e1fa}
+.dashboard-school-info h2{background:linear-gradient(90deg,#5145b8,#d95791);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dialog{border:1px solid #eceafa;box-shadow:0 18px 60px #20245f30}
+.auth-card{border-radius:22px;border:1px solid #ffffff70}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{padding:17px 16px}nav{margin-top:16px}.main{padding:20px}}
+@media(max-width:520px){.main{padding:14px}.cards{gap:10px}.card,.panel{padding:14px;border-radius:15px}}
+
 </style>
 </head>
 <body>
