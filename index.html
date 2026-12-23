@@ -141,6 +141,12 @@ input:focus,select:focus{outline:3px solid #7257d925;border-color:#8068df}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{padding:17px 16px}nav{margin-top:16px}.main{padding:20px}}
 @media(max-width:520px){.main{padding:14px}.cards{gap:10px}.card,.panel{padding:14px;border-radius:15px}}
 
+
+/* Confirmation de sauvegarde en bas du menu */
+.side{display:flex;flex-direction:column;min-height:100vh}
+.sidebar-save-note{margin-top:auto;padding:14px 11px 5px;display:flex;align-items:flex-start;gap:9px;color:#d9f7ed;font-size:12px;line-height:1.45;border-top:1px solid #ffffff25}
+.save-note-icon{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;border-radius:50%;background:#25b99a;color:#fff;font-size:12px;font-weight:800}
+@media(max-width:900px){.side{min-height:auto}.sidebar-save-note{margin-top:14px;padding:11px 8px 2px;max-width:100%;}}
 </style>
 </head>
 <body>
@@ -175,7 +181,9 @@ input:focus,select:focus{outline:3px solid #7257d925;border-color:#8068df}
 <button data-page="Notes">✎ &nbsp; Notes & bulletins</button>
 <button data-page="Présences">✓ &nbsp; Présences</button>
 <button data-page="Paramètres">⚙ &nbsp; Paramètres</button>
-</nav></aside>
+</nav>
+<div class="sidebar-save-note"><span class="save-note-icon">✓</span><span>Voatahiry ao amin’ny Supabase ny données.</span></div>
+</aside>
 <main class="main">
 <div class="top"><div><div class="eyebrow">Espace d'administration · Année scolaire 2026–2027</div><h1 id="heading">Tableau de bord</h1></div>
 <div id="userBar"><span id="role" class="role">Connexion…</span><button class="signout" onclick="signOutApp()">Déconnexion</button></div></div>
