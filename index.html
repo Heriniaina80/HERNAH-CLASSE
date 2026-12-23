@@ -28,6 +28,14 @@ input,select{border:1px solid var(--line);padding:10px 11px;border-radius:9px;fo
 .studentname{display:flex;align-items:center;min-width:170px}.smallbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;margin-right:4px}.photo-preview{width:104px;height:104px;border-radius:12px;object-fit:cover;background:#eef1f6;border:1px dashed #cbd2df;display:block}
 .school-logo{width:96px;height:96px;object-fit:contain;border:1px solid var(--line);border-radius:14px;background:#fff;padding:6px}.profile-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 
+.dashboard-school{display:flex;align-items:center;gap:22px;padding:25px 28px;margin:0 0 20px;background:linear-gradient(120deg,#fff 0%,#edf9fa 100%);border:1px solid #dceff0;border-radius:18px;box-shadow:0 5px 18px #1720440a;min-height:160px}
+.dashboard-school-logo{width:126px;height:126px;flex:0 0 126px;object-fit:contain;padding:9px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 12px #1720440d}
+.dashboard-school-placeholder{display:grid;place-items:center;color:#8992a7;font-size:13px}
+.dashboard-school-kicker{font-size:11px;letter-spacing:.16em;font-weight:750;color:var(--teal);margin-bottom:7px}
+.dashboard-school-info h2{font-size:clamp(24px,3vw,34px);line-height:1.15;margin:0;color:var(--navy);font-weight:850;overflow-wrap:anywhere}
+.dashboard-school-info p{margin:8px 0 0;color:var(--muted);font-size:14px}
+@media(max-width:520px){.dashboard-school{gap:14px;padding:17px;min-height:118px}.dashboard-school-logo{width:88px;height:88px;flex-basis:88px;border-radius:14px}.dashboard-school-info h2{font-size:22px}.dashboard-school-kicker{font-size:9px;letter-spacing:.1em}}
+
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{padding:16px}.brand{font-size:19px}nav{display:flex;overflow:auto;margin-top:16px}nav button{white-space:nowrap;padding:9px 11px}.main{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.cards{grid-template-columns:1fr 1fr}.metric{font-size:22px}.formgrid{grid-template-columns:1fr}.main{padding:13px}.top{align-items:flex-start;flex-direction:column}table{min-width:560px}.tablewrap{overflow:auto}}
 
@@ -101,12 +109,13 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.p
 
 function render(){
 let c=$('#content'),role=window.lbRole||'Enseignant';
-if(page==='Accueil'){c.innerHTML=`<div class="cards">
+if(page==='Accueil'){c.innerHTML=`<div class="dashboard-school">${window.lbSchoolLogoUrl?`<img class="dashboard-school-logo" src="${esc(window.lbSchoolLogoUrl)}" alt="Logo de ${esc(window.lbSchoolName||'l’établissement')}">`:'<div class="dashboard-school-logo dashboard-school-placeholder">LOGO</div>'}<div class="dashboard-school-info"><div class="dashboard-school-kicker">BIENVENUE DANS VOTRE ÉTABLISSEMENT</div><h2>${esc(window.lbSchoolName||'Établissement')}</h2><p>${esc(window.lbDirectorName||'Espace de gestion scolaire')}</p></div></div>
+<div class="cards">
 <div class="card"><div class="muted">Élèves inscrits</div><div class="metric">${db.students.length}</div></div>
 <div class="card"><div class="muted">Personnel</div><div class="metric">${db.staff.length}</div></div>
 <div class="card"><div class="muted">Classes disponibles</div><div class="metric">${classes.length}</div></div>
 <div class="card"><div class="muted">Tarifs configurés</div><div class="metric">${Object.values(db.fees).filter(x=>x>0).length}/6</div></div></div>
-<div class="section"><h2>Bienvenue dans votre espace scolaire</h2></div><div class="panel"><b>LE BONHEUR</b><p class="muted">La première version de travail est prête à être explorée. Ajoutez des élèves de test, configurez les tarifs et vérifiez les classes.</p><div class="actions"><button class="primary" onclick="nav('Élèves')">Ajouter un élève</button><button class="secondary" onclick="nav('Paramètres')">Configurer les tarifs</button></div></div>`}
+<div class="section"><h2>Bienvenue dans votre espace scolaire</h2></div><div class="panel"><p class="muted">Gérez les élèves, les classes, les paiements et le suivi pédagogique de votre établissement depuis cet espace.</p><div class="actions"><button class="primary" onclick="nav('Élèves')">Ajouter un élève</button><button class="secondary" onclick="nav('Paramètres')">Paramètres de l’établissement</button></div></div>`}
 if(page==='Élèves'){let canManage=['Directeur','Secrétaire','Secretaire'].includes(role);c.innerHTML=`<div class="section"><div><h2>Liste des élèves</h2><div class="muted">${db.students.length} élève(s) enregistré(s)</div></div>${canManage?'<button class="primary" onclick="studentForm()">+ Nouvel élève</button>':''}</div><div class="panel"><div class="formgrid"><div class="field"><label>Rechercher un élève</label><input id="studentSearch" placeholder="Nom, matricule, parent ou téléphone..." oninput="filterStudents()"></div><div class="field"><label>Filtrer par classe</label><select id="classFilter" onchange="filterStudents()"><option value="">Toutes les classes</option>${classes.map(x=>`<option>${x}</option>`).join('')}</select></div></div></div><div class="panel tablewrap" style="margin-top:14px"><div id="studentRows">${studentRows()}</div></div>`}
 if(page==='Classes'){c.innerHTML=`<div class="section"><h2>Niveaux scolaires</h2></div><div class="cards">${classes.map(cl=>`<div class="card"><b>${cl}</b><div class="metric">${db.students.filter(s=>s.classe===cl).length}</div><div class="muted">élève(s)</div></div>`).join('')}</div>`}
 if(page==='Finance'){
