@@ -193,12 +193,12 @@ input:focus,select:focus{outline:3px solid #7257d925;border-color:#8068df}
 <div id="content"></div>
 </main></div>
 <div id="modal" class="modal hidden"><div class="dialog"><button class="close" onclick="closeModal()">×</button><div id="modalbody"></div></div></div>
-<audio id="dashboardMusic" preload="none" loop src="./evgeny_bardyuzha-piano-ambient-no-copyright-soft-daydream-18538.mp3"></audio>
+<audio id="dashboardMusic" preload="auto" loop src="./evgeny_bardyuzha-piano-ambient-no-copyright-soft-daydream-18538.mp3"></audio>
 <script>
 var classes=['Crèche','Maternelle','CP1','CP2','CE','CM1','CM2','6ème','5ème','4ème','3ème'];
 var db=JSON.parse(localStorage.getItem('lb_data')||'{"students":[],"staff":[],"fees":{"Inscription":0,"Écolage mensuel":0,"Assurance":0,"T-shirt":0,"Carnet":0,"FRAM":0},"grades":[],"attendance":[]}');
 let page='Accueil';
-let dashboardMusicEnabled=false;
+let dashboardMusicEnabled=true;
 let pendingStudentPhoto=null;
 db.payments=db.payments||[];db.archived=db.archived||[];db.feeIds=db.feeIds||{};db.classIds=db.classIds||{};
 try{window.lbDirty=JSON.parse(localStorage.getItem('lb_dirty')||'null')||{students:[],payments:[],staff:[],fees:[],settings:[]}}catch(_){window.lbDirty={students:[],payments:[],staff:[],fees:[],settings:[]}}
