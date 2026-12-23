@@ -174,7 +174,7 @@ input:focus,select:focus{outline:3px solid #7257d925;border-color:#8068df}
 <div class="app">
 <aside class="side"><div class="brand">LE BONHEUR</div><div class="sub">SCHOOL MANAGEMENT</div>
 <nav id="nav">
-<button class="active" data-page="Accueil">⌂ &nbsp; Tableau de bord</button>
+<button class="active" data-page="Accueil">⌂ &nbsp; Topy maso</button>
 <button data-page="Élèves">♙ &nbsp; Élèves</button>
 <button data-page="Classes">▦ &nbsp; Classes</button>
 <button data-page="Finance">▤ &nbsp; Finance</button>
@@ -186,7 +186,7 @@ input:focus,select:focus{outline:3px solid #7257d925;border-color:#8068df}
 <div id="notice" class="sidebar-save-note" aria-live="polite">Connexion sécurisée activée. Les données de l’école seront synchronisées avec Supabase après connexion.</div>
 </aside>
 <main class="main">
-<div class="top"><div><div class="eyebrow">Espace d'administration · Année scolaire 2026–2027</div><h1 id="heading">Tableau de bord</h1></div>
+<div class="top"><div><div class="eyebrow">Espace d'administration · Année scolaire 2026–2027</div><h1 id="heading">Topy maso</h1></div>
 <div id="userBar"><span id="role" class="role">Connexion…</span><button class="signout" onclick="signOutApp()">Déconnexion</button></div></div>
 
 <div id="content"></div>
@@ -203,7 +203,7 @@ function markCloudDirty(type,key){window.lbDirty=window.lbDirty||{students:[],pa
 const $=s=>document.querySelector(s);
 function save(){localStorage.setItem('lb_data',JSON.stringify(db));render();if(window.lbCloudReady&&typeof window.lbSyncData==='function'){window.lbSyncData().catch(err=>window.lbSetCloudStatus?.('Erreur de synchronisation : '+(err.message||'vérifiez votre connexion Supabase.'),true));}}
 function money(n){return Number(n||0).toLocaleString('fr-FR')+' Ar'}
-function nav(p){page=p;$('#heading').textContent=p==='Accueil'?'Tableau de bord':p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
+function nav(p){page=p;$('#heading').textContent=p==='Accueil'?'Topy maso':p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.page));
 
 function render(){
