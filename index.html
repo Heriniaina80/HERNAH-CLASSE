@@ -200,9 +200,9 @@ var db=JSON.parse(localStorage.getItem('lb_data')||'{"students":[],"staff":[],"f
 let page='Accueil';
 let dashboardMusicEnabled=true;
 let pendingStudentPhoto=null;
-db.payments=db.payments||[];db.archived=db.archived||[];db.feeIds=db.feeIds||{};db.classIds=db.classIds||{};
-try{window.lbDirty=JSON.parse(localStorage.getItem('lb_dirty')||'null')||{students:[],payments:[],staff:[],fees:[],settings:[]}}catch(_){window.lbDirty={students:[],payments:[],staff:[],fees:[],settings:[]}}
-function markCloudDirty(type,key){window.lbDirty=window.lbDirty||{students:[],payments:[],staff:[],fees:[],settings:[]};window.lbDirty[type]=window.lbDirty[type]||[];if(!window.lbDirty[type].includes(key))window.lbDirty[type].push(key);localStorage.setItem('lb_dirty',JSON.stringify(window.lbDirty))}
+db.payments=db.payments||[];db.cashTransactions=db.cashTransactions||[];db.archived=db.archived||[];db.feeIds=db.feeIds||{};db.classIds=db.classIds||{};
+try{window.lbDirty=JSON.parse(localStorage.getItem('lb_dirty')||'null')||{students:[],payments:[],cashTransactions:[],staff:[],fees:[],settings:[]}}catch(_){window.lbDirty={students:[],payments:[],cashTransactions:[],staff:[],fees:[],settings:[]}}
+function markCloudDirty(type,key){window.lbDirty=window.lbDirty||{students:[],payments:[],cashTransactions:[],staff:[],fees:[],settings:[]};window.lbDirty[type]=window.lbDirty[type]||[];if(!window.lbDirty[type].includes(key))window.lbDirty[type].push(key);localStorage.setItem('lb_dirty',JSON.stringify(window.lbDirty))}
 const $=s=>document.querySelector(s);
 function save(){localStorage.setItem('lb_data',JSON.stringify(db));render();if(window.lbCloudReady&&typeof window.lbSyncData==='function'){window.lbSyncData().catch(err=>window.lbSetCloudStatus?.('Erreur de synchronisation : '+(err.message||'vérifiez votre connexion Supabase.'),true));}}
 function money(n){return Number(n||0).toLocaleString('fr-FR')+' Ar'}
@@ -225,15 +225,22 @@ if(page==='Classes'){c.innerHTML=`<div class="section"><h2>Niveaux scolaires</h2
 if(page==='Finance'){
 let can=role==='Directeur',canFinance=['Directeur','Secrétaire','Secretaire'].includes(role);
 if(!canFinance){c.innerHTML='<div class="panel"><h2>Accès réservé</h2><p class="muted">Le suivi financier est réservé au Directeur et au Secrétaire.</p></div>';return}
-let total=db.payments.reduce((a,p)=>a+Number(p.amount||0),0);
+let visibleCash=(db.cashTransactions||[]).filter(x=>can||x.category!=='Karama');
+let otherIncome=visibleCash.filter(x=>x.type==='income').reduce((a,x)=>a+Number(x.amount||0),0);
+let expenses=visibleCash.filter(x=>x.type==='expense').reduce((a,x)=>a+Number(x.amount||0),0);
+let studentIncome=db.payments.reduce((a,p)=>a+Number(p.amount||0),0);
+let total=studentIncome+otherIncome,net=total-expenses;
 let due=db.students.reduce((a,s)=>a+studentBalance(s.id),0);
 let balanceRows=db.students.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.classe)+'</td><td>'+money(studentPaid(s.id))+'</td><td>'+money(studentBalance(s.id))+'</td><td><button class="smallbtn" onclick="studentDetails(\''+encodeURIComponent(s.id)+'\')">Détails</button></td></tr>').join('');
 let balanceContent=db.students.length?'<table><thead><tr><th>Élève</th><th>Classe</th><th>Total payé</th><th>Reste estimé</th><th></th></tr></thead><tbody>'+balanceRows+'</tbody></table>':'<div class="empty">Ajoutez d’abord des élèves pour suivre leurs paiements.</div>';
-c.innerHTML='<div class="section"><div><h2>Suivi financier</h2><div class="muted">Paiements partiels, reçus et soldes</div></div><div class="actions"><button class="primary" onclick="paymentForm()">+ Enregistrer un paiement</button>'+(can?'<button class="secondary" onclick="feeForm()">Modifier les tarifs</button>':'')+'</div></div>'+
-'<div class="cards"><div class="card"><div class="muted">Total encaissé</div><div class="metric">'+money(total)+'</div></div><div class="card"><div class="muted">Reste à payer estimé</div><div class="metric">'+money(due)+'</div></div><div class="card"><div class="muted">Paiements enregistrés</div><div class="metric">'+db.payments.length+'</div></div><div class="card"><div class="muted">Élèves</div><div class="metric">'+db.students.length+'</div></div></div>'+
+let cashRows=visibleCash.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>'<tr><td>'+esc(x.date||'')+'</td><td>'+(x.type==='income'?'Recette':'Dépense')+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description||'')+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.method||'')+'</td></tr>').join('');
+let cashContent=cashRows?'<table><thead><tr><th>Date</th><th>Type</th><th>Catégorie</th><th>Description</th><th>Montant</th><th>Mode</th></tr></thead><tbody>'+cashRows+'</tbody></table>':'<div class="empty">Aucune recette ou dépense enregistrée pour le moment.</div>';
+c.innerHTML='<div class="section"><div><h2>Suivi financier</h2><div class="muted">Recettes, dépenses, paiements scolaires et soldes</div></div><div class="actions"><button class="primary" onclick="paymentForm()">+ Paiement élève</button><button class="secondary" onclick="cashTransactionForm(\'income\')">+ Nouvelle recette</button><button class="secondary" onclick="cashTransactionForm(\'expense\')">+ Nouvelle dépense</button>'+(can?'<button class="secondary" onclick="feeForm()">Modifier les tarifs</button>':'')+'</div></div>'+
+'<div class="cards"><div class="card"><div class="muted">Total des recettes</div><div class="metric">'+money(total)+'</div><div class="muted">Élèves + autres recettes</div></div><div class="card"><div class="muted">Total des dépenses</div><div class="metric">'+money(expenses)+'</div></div><div class="card"><div class="muted">Solde disponible</div><div class="metric">'+money(net)+'</div></div><div class="card"><div class="muted">Reste à payer estimé</div><div class="metric">'+money(due)+'</div></div></div>'+
+'<div class="section"><h2>Historique des recettes et dépenses</h2></div><div class="panel tablewrap">'+cashContent+'</div>'+
 '<div class="section"><h2>Soldes par élève</h2></div><div class="panel tablewrap">'+balanceContent+'</div>'+
-'<div class="section"><h2>Derniers paiements</h2></div><div class="panel tablewrap">'+paymentTable(db.payments.slice().reverse().slice(0,10))+'</div>'+
-'<div class="notice">Le reste à payer est une estimation basée sur les tarifs actuellement configurés. Les frais optionnels ou facturés une seule fois doivent être vérifiés dans la fiche de chaque élève.</div>';
+'<div class="section"><h2>Derniers paiements des élèves</h2></div><div class="panel tablewrap">'+paymentTable(db.payments.slice().reverse().slice(0,10))+'</div>'+
+'<div class="notice">Les paiements des élèves sont comptabilisés dans les recettes. Les autres recettes et dépenses sont enregistrées séparément. Les opérations de salaire sont visibles uniquement par le Directeur.</div>';
 }
 if(page==='Personnel'){let can=role==='Directeur';c.innerHTML=`<div class="section"><h2>Personnel</h2>${can?'<button class="primary" onclick="staffForm()">+ Ajouter personnel</button>':''}</div><div class="panel">${db.staff.length?`<table><thead><tr><th>Nom</th><th>Fonction</th>${can?'<th>Salaire mensuel</th>':''}</tr></thead><tbody>${db.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.job)}</td>${can?`<td>${money(s.salary)}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun membre du personnel enregistré.</div>'}<p class="muted">${can?'Les salaires sont visibles uniquement dans le rôle Directeur dans cette maquette.':'Les informations salariales ne sont pas affichées.'}</p></div>`}
 if(page==='Notes'){c.innerHTML=`<div class="section"><h2>Notes & bulletins</h2></div><div class="panel"><p>Barème : <b>/20</b> · Moyenne de passage : <b>modifiable dans les paramètres</b></p><p class="muted">Les matières, coefficients, calcul pondéré et génération PDF seront intégrés dans l'étape pédagogique.</p></div>`}
@@ -343,6 +350,22 @@ openModal(`<h2>Enregistrer un paiement</h2><form id="payf"><div class="formgrid"
 <div class="field"><label>Référence / remarque</label><input name="note"></div>
 </div><p class="muted">Un parent peut régler en plusieurs versements. Chaque versement est conservé séparément.</p><div class="actions"><button class="primary">Enregistrer et créer le reçu</button><button type="button" class="secondary" onclick="closeModal()">Annuler</button></div></form>`);
 $('#payf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),payment={id:'REC-'+Date.now(),studentId:f.get('studentId'),reason:f.get('reason'),amount:Number(f.get('amount')),date:f.get('date'),method:f.get('method'),note:f.get('note')};if(payment.amount<=0){alert('Le montant doit être supérieur à zéro.');return}db.payments.push(payment);markCloudDirty('payments',payment.id);closeModal();save();printReceipt(payment.id)};
+}
+function cashTransactionForm(type){
+const role=window.lbRole||'';
+if(!['Directeur','Secrétaire','Secretaire'].includes(role)){alert('Cette action est réservée au Directeur ou au Secrétaire.');return;}
+const isIncome=type==='income';
+const categories=isIncome?['Don','Subvention','Vente','Location','Autre recette']:['Karama','Fournitures','Électricité / Eau','Entretien','Transport','Autre dépense'];
+const allowed=categories.filter(x=>x!=='Karama'||role==='Directeur');
+openModal(`<h2>${isIncome?'Enregistrer une recette':'Enregistrer une dépense'}</h2><form id="cashf"><div class="formgrid">
+<div class="field"><label>Catégorie *</label><select name="category" required>${allowed.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
+<div class="field"><label>Montant (Ar) *</label><input name="amount" type="number" min="1" step="1" required></div>
+<div class="field"><label>Date *</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}" required></div>
+<div class="field"><label>Mode de paiement</label><select name="method"><option>Espèces</option><option>Mobile Money</option><option>Virement</option><option>Chèque</option><option>Autre</option></select></div>
+<div class="field"><label>Description</label><input name="description" maxlength="180" placeholder="Précision sur l’opération"></div>
+<div class="field"><label>Référence / reçu</label><input name="reference" maxlength="100"></div>
+</div><div class="actions"><button class="primary">${isIncome?'Enregistrer la recette':'Enregistrer la dépense'}</button><button type="button" class="secondary" onclick="closeModal()">Annuler</button></div></form>`);
+$('#cashf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),record={id:'CASH-'+Date.now(),type,category:f.get('category'),description:f.get('description')||'',amount:Number(f.get('amount')),date:f.get('date'),method:f.get('method')||'',reference:f.get('reference')||''};if(record.amount<=0){alert('Le montant doit être supérieur à zéro.');return}if(record.category==='Karama'&&role!=='Directeur'){alert('Ny Directeur ihany no afaka manoratra ny karama.');return}(db.cashTransactions=db.cashTransactions||[]).push(record);markCloudDirty('cashTransactions',record.id);closeModal();save();};
 }
 function printReceipt(id){
 let p=db.payments.find(x=>x.id===id);if(!p)return;let s=db.students.find(x=>x.id===p.studentId);
@@ -566,6 +589,28 @@ render();
     }
 
     // Personnel and salaries are synchronised only for the Director role.
+    let cashRows=await getRows('lb_cash_transactions');
+    if(!cashRows.length && db.cashTransactions.length && ['Directeur','Secrétaire','Secretaire'].includes(window.lbRole)){
+      const migrateCash=db.cashTransactions.filter(x=>x.category!=='Karama'||window.lbRole==='Directeur').map(x=>{
+        if(!x.dbId)x.dbId=uid();
+        return {id:x.dbId,school_id:cloudSchoolId,transaction_type:x.type,category:x.category,
+          description:x.description||null,amount:safeNumber(x.amount),
+          transaction_date:x.date||new Date().toISOString().slice(0,10),
+          payment_method:x.method||null,reference:x.reference||null,created_by:cloudUserId};
+      });
+      await putRows('lb_cash_transactions',migrateCash,'id');
+      cashRows=await getRows('lb_cash_transactions');
+    }
+    const cloudCash=cashRows.map(x=>({dbId:x.id,id:'CASH-'+String(x.id).slice(0,8),
+      type:x.transaction_type,category:x.category,description:x.description||'',
+      amount:safeNumber(x.amount),date:x.transaction_date,method:x.payment_method||'',reference:x.reference||''}));
+    const pendingCashKeys=new Set(window.lbDirty?.cashTransactions||[]);
+    const localCashPending=(db.cashTransactions||[]).filter(x=>pendingCashKeys.has(x.id)&&(window.lbRole==='Directeur'||x.category!=='Karama'));
+    db.cashTransactions=window.lbRole==='Directeur'
+      ?[...cloudCash.filter(x=>!pendingCashKeys.has(x.id)),...localCashPending]
+      :[...cloudCash.filter(x=>x.category!=='Karama'&&!pendingCashKeys.has(x.id)),...localCashPending.filter(x=>x.category!=='Karama')];
+
+    // Personnel and salaries are synchronised only for the Director role.
     let staffRows=await getRows('lb_staff');
     if(!staffRows.length && window.lbRole==='Directeur' && db.staff.length){
       db.staff.forEach(x=>{if(!x.dbId)x.dbId=uid();if(x.salary!==undefined&&!x.payrollDbId)x.payrollDbId=uid()});
@@ -600,7 +645,7 @@ render();
 
   async function syncCloudData(){
     if(!window.lbCloudReady||!cloudSchoolId)return;
-    const role=window.lbRole,dirty=window.lbDirty||(window.lbDirty={students:[],payments:[],staff:[],fees:[],settings:[]});
+    const role=window.lbRole,dirty=window.lbDirty||(window.lbDirty={students:[],payments:[],cashTransactions:[],staff:[],fees:[],settings:[]});
     const clearDirty=(type,keys)=>{dirty[type]=(dirty[type]||[]).filter(x=>!keys.includes(x));localStorage.setItem('lb_dirty',JSON.stringify(dirty));};
     // Only changed rows are sent. This avoids overwriting another device's newer data.
     if(role==='Directeur'&&(dirty.fees||[]).length){
@@ -629,6 +674,19 @@ render();
           payment_method:p.method||null,receipt_number:p.id||('REC-'+String(p.dbId).slice(0,8)),note:p.note||null,created_by:cloudUserId};
       });
       await putRows('lb_payments',paymentRows,'id');clearDirty('payments',keys);
+    }
+    if(['Directeur','Secrétaire','Secretaire'].includes(role)&&(dirty.cashTransactions||[]).length){
+      const keys=[...dirty.cashTransactions];
+      const changed=(db.cashTransactions||[]).filter(x=>keys.includes(x.id)&&(x.category!=='Karama'||role==='Directeur'));
+      const doneKeys=changed.map(x=>x.id);
+      const cashRows=changed.map(x=>{
+        if(!x.dbId)x.dbId=uid();
+        return {id:x.dbId,school_id:cloudSchoolId,transaction_type:x.type,category:x.category,
+          description:x.description||null,amount:safeNumber(x.amount),
+          transaction_date:x.date||new Date().toISOString().slice(0,10),
+          payment_method:x.method||null,reference:x.reference||null,created_by:cloudUserId};
+      });
+      await putRows('lb_cash_transactions',cashRows,'id');clearDirty('cashTransactions',doneKeys);
     }
     if(role==='Directeur'&&(dirty.staff||[]).length){
       const keys=[...dirty.staff],changed=(db.staff||[]).filter(x=>keys.includes(x.dbId||x.localKey||x.name));
