@@ -144,8 +144,9 @@ input:focus,select:focus{outline:3px solid #7257d925;border-color:#8068df}
 
 /* Confirmation de sauvegarde en bas du menu */
 .side{display:flex;flex-direction:column;min-height:100vh}
-.sidebar-save-note{margin-top:auto;padding:14px 11px 5px;display:flex;align-items:flex-start;gap:9px;color:#d9f7ed;font-size:12px;line-height:1.45;border-top:1px solid #ffffff25}
-.save-note-icon{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;border-radius:50%;background:#25b99a;color:#fff;font-size:12px;font-weight:800}
+.sidebar-save-note{margin-top:auto;padding:14px 11px 5px;display:flex;align-items:flex-start;gap:9px;color:#d9f7ed;font-size:12px;line-height:1.45;border-top:1px solid #ffffff25;background:transparent!important}
+.sidebar-save-note:before{content:"✓";width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;border-radius:50%;background:#25b99a;color:#fff;font-size:12px;font-weight:800}
+.sidebar-save-note.is-error{color:#ffd6d6}
 @media(max-width:900px){.side{min-height:auto}.sidebar-save-note{margin-top:14px;padding:11px 8px 2px;max-width:100%;}}
 </style>
 </head>
@@ -182,12 +183,12 @@ input:focus,select:focus{outline:3px solid #7257d925;border-color:#8068df}
 <button data-page="Présences">✓ &nbsp; Présences</button>
 <button data-page="Paramètres">⚙ &nbsp; Paramètres</button>
 </nav>
-<div class="sidebar-save-note"><span class="save-note-icon">✓</span><span>Voatahiry ao amin’ny Supabase ny données.</span></div>
+<div id="notice" class="sidebar-save-note" aria-live="polite">Connexion sécurisée activée. Les données de l’école seront synchronisées avec Supabase après connexion.</div>
 </aside>
 <main class="main">
 <div class="top"><div><div class="eyebrow">Espace d'administration · Année scolaire 2026–2027</div><h1 id="heading">Tableau de bord</h1></div>
 <div id="userBar"><span id="role" class="role">Connexion…</span><button class="signout" onclick="signOutApp()">Déconnexion</button></div></div>
-<div id="notice" class="notice">Connexion sécurisée activée. Les données de l’école seront synchronisées avec Supabase après connexion.</div>
+
 <div id="content"></div>
 </main></div>
 <div id="modal" class="modal hidden"><div class="dialog"><button class="close" onclick="closeModal()">×</button><div id="modalbody"></div></div></div>
@@ -428,8 +429,7 @@ render();
     const box=document.getElementById('notice');
     if(!box)return;
     box.textContent=message;
-    box.style.background=isError?'#fff0ee':'#eaf7f7';
-    box.style.color=isError?'#9b1c1c':'#176b72';
+    box.classList.toggle('is-error',!!isError);
   }
   window.lbSetCloudStatus=cloudStatus;
   const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
