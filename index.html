@@ -476,7 +476,7 @@ render();
       dbId:row.id, id:row.matricule||('LB-'+String(row.id).slice(0,6)),
       name:row.full_name||'', classe:classNameById[row.class_id]||'',
       father:row.father_name||'', mother:row.mother_name||'',
-      parent:row.parent_name||'', phone:row.parent_phone||',
+      parent:row.parent_name||'', phone:row.parent_phone||'',
       birth:row.birth_date||'', sex:row.sex||'', address:row.address||'',
       enrol:row.enrolment_date||'', photo:row.photo_url||null,
       academicYearId:row.academic_year_id||null, archived:!!row.archived
