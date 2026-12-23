@@ -233,8 +233,18 @@ let total=studentIncome+otherIncome,net=total-expenses;
 let due=db.students.reduce((a,s)=>a+studentBalance(s.id),0);
 let balanceRows=db.students.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.classe)+'</td><td>'+money(studentPaid(s.id))+'</td><td>'+money(studentBalance(s.id))+'</td><td><button class="smallbtn" onclick="studentDetails(\''+encodeURIComponent(s.id)+'\')">Détails</button></td></tr>').join('');
 let balanceContent=db.students.length?'<table><thead><tr><th>Élève</th><th>Classe</th><th>Total payé</th><th>Reste estimé</th><th></th></tr></thead><tbody>'+balanceRows+'</tbody></table>':'<div class="empty">Ajoutez d’abord des élèves pour suivre leurs paiements.</div>';
-let cashRows=visibleCash.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>'<tr><td>'+esc(x.date||'')+'</td><td>'+(x.type==='income'?'Recette':'Dépense')+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description||'')+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.method||'')+'</td></tr>').join('');
-let cashContent=cashRows?'<table><thead><tr><th>Date</th><th>Type</th><th>Catégorie</th><th>Description</th><th>Montant</th><th>Mode</th></tr></thead><tbody>'+cashRows+'</tbody></table>':'<div class="empty">Aucune recette ou dépense enregistrée pour le moment.</div>';
+let studentById=Object.fromEntries([...(db.students||[]),...(db.archived||[])].map(x=>[x.id,x]));
+let historyItems=[
+...visibleCash.map(x=>({date:x.date||'',type:x.type,category:x.category,description:x.description||'',amount:Number(x.amount||0),method:x.method||''})),
+...(db.payments||[]).map(p=>({date:p.date||'',type:'income',category:'Paiement élève',description:(studentById[p.studentId]?.name||'Élève')+' — '+(p.reason||'Paiement scolaire'),amount:Number(p.amount||0),method:p.method||''}))
+];
+let byDay={};historyItems.forEach(x=>{let d=x.date||'Date non précisée';(byDay[d]=byDay[d]||[]).push(x)});
+let dayKeys=Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
+let cashContent=dayKeys.length?dayKeys.map(day=>{
+let items=byDay[day],dayIncome=items.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),dayExpenses=items.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+let rows=items.map(x=>'<tr><td>'+(x.type==='income'?'Recette':'Dépense')+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.method)+'</td></tr>').join('');
+return '<div class="panel tablewrap" style="margin-bottom:14px"><div class="section"><h3>'+esc(day)+'</h3><div class="muted">Recettes : <b>'+money(dayIncome)+'</b> &nbsp; Dépenses : <b>'+money(dayExpenses)+'</b> &nbsp; Solde du jour : <b>'+money(dayIncome-dayExpenses)+'</b></div></div><table><thead><tr><th>Type</th><th>Catégorie</th><th>Description</th><th>Montant</th><th>Mode</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}).join(''):'<div class="empty">Aucune recette ou dépense enregistrée pour le moment.</div>';
 c.innerHTML='<div class="section"><div><h2>Suivi financier</h2><div class="muted">Recettes, dépenses, paiements scolaires et soldes</div></div><div class="actions"><button class="primary" onclick="paymentForm()">+ Paiement élève</button><button class="secondary" onclick="cashTransactionForm(\'income\')">+ Nouvelle recette</button><button class="secondary" onclick="cashTransactionForm(\'expense\')">+ Nouvelle dépense</button>'+(can?'<button class="secondary" onclick="feeForm()">Modifier les tarifs</button>':'')+'</div></div>'+
 '<div class="cards"><div class="card"><div class="muted">Total des recettes</div><div class="metric">'+money(total)+'</div><div class="muted">Élèves + autres recettes</div></div><div class="card"><div class="muted">Total des dépenses</div><div class="metric">'+money(expenses)+'</div></div><div class="card"><div class="muted">Solde disponible</div><div class="metric">'+money(net)+'</div></div><div class="card"><div class="muted">Reste à payer estimé</div><div class="metric">'+money(due)+'</div></div></div>'+
 '<div class="section"><h2>Historique des recettes et dépenses</h2></div><div class="panel tablewrap">'+cashContent+'</div>'+
