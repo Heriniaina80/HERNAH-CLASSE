@@ -265,6 +265,8 @@ openModal(`<h2>${id?'Modifier la fiche élève':'Nouvel élève'}</h2><form id="
 <div class="field"><label>Classe *</label><select name="classe">${classes.map(x=>`<option ${s.classe===x?'selected':''}>${x}</option>`).join('')}</select></div>
 <div class="field"><label>Date de naissance</label><input name="birth" type="date" value="${esc(s.birth)}"></div>
 <div class="field"><label>Sexe</label><select name="sex"><option value="">Non précisé</option><option ${s.sex==='Fille'?'selected':''}>Fille</option><option ${s.sex==='Garçon'?'selected':''}>Garçon</option></select></div>
+<div class="field"><label>Nom du père</label><input name="father" value="${esc(s.father)}"></div>
+<div class="field"><label>Nom de la mère</label><input name="mother" value="${esc(s.mother)}"></div>
 <div class="field"><label>Nom du parent / tuteur</label><input name="parent" value="${esc(s.parent)}"></div>
 <div class="field"><label>Téléphone du parent</label><input name="phone" value="${esc(s.phone)}"></div>
 <div class="field"><label>Adresse</label><input name="address" value="${esc(s.address)}"></div>
@@ -296,7 +298,7 @@ reader.readAsDataURL(file);
 $('#sf').onsubmit=e=>{
 e.preventDefault();
 let f=new FormData(e.target),newId=f.get('id')||s.id||'LB-'+String(Date.now()).slice(-6);
-let record={id:newId,name:f.get('name'),classe:f.get('classe'),parent:f.get('parent'),phone:f.get('phone'),birth:f.get('birth'),sex:f.get('sex'),address:f.get('address'),enrol:f.get('enrol'),photo:pendingStudentPhoto||null};
+let record={id:newId,name:f.get('name'),classe:f.get('classe'),father:f.get('father'),mother:f.get('mother'),parent:f.get('parent'),phone:f.get('phone'),birth:f.get('birth'),sex:f.get('sex'),address:f.get('address'),enrol:f.get('enrol'),photo:pendingStudentPhoto||null};
 if(id){Object.assign(s,record)}else{db.students.push(record)}
 markCloudDirty('students',newId);
 try{save();closeModal()}catch(err){alert('Enregistrement impossible. Le stockage du navigateur est peut-être plein. Essayez une photo plus petite.');}
@@ -309,7 +311,7 @@ const canManage=canFinance;
 const financeSection=canFinance?`<div class="section"><h2>Situation financière</h2><button class="primary" onclick="paymentForm('${encodeURIComponent(s.id)}')">+ Paiement</button></div><div class="panel"><p><b>Total payé :</b> ${money(studentPaid(s.id))}</p><p><b>Reste estimé :</b> ${money(studentBalance(s.id))}</p>${paymentTable(db.payments.filter(p=>p.studentId===s.id).slice().reverse())}</div>`:'';
 const managementButtons=canManage?`<div class="actions" style="margin-top:14px"><button class="secondary" onclick="closeModal();studentForm('${encodeURIComponent(s.id)}')">Modifier</button><button class="secondary" onclick="archiveStudent('${encodeURIComponent(s.id)}')">Archiver</button></div>`:'';
 openModal(`<h2>Fiche individuelle</h2><div class="actions" style="align-items:flex-start;margin-bottom:16px">${s.photo?`<img class="photo-preview" src="${s.photo}">`:'<div class="photo-preview" style="display:grid;place-items:center">Photo</div>'}<div><b>${esc(s.name)}</b><div class="muted">${esc(s.id)} · ${esc(s.classe)}</div></div></div>
-<div class="panel"><p><b>Date de naissance :</b> ${esc(s.birth||'—')}</p><p><b>Sexe :</b> ${esc(s.sex||'—')}</p><p><b>Parent / tuteur :</b> ${esc(s.parent||'—')}</p><p><b>Téléphone :</b> ${esc(s.phone||'—')}</p><p><b>Adresse :</b> ${esc(s.address||'—')}</p><p><b>Date d'inscription :</b> ${esc(s.enrol||'—')}</p></div>
+<div class="panel"><p><b>Date de naissance :</b> ${esc(s.birth||'—')}</p><p><b>Sexe :</b> ${esc(s.sex||'—')}</p><p><b>Nom du père :</b> ${esc(s.father||'—')}</p><p><b>Nom de la mère :</b> ${esc(s.mother||'—')}</p><p><b>Parent / tuteur :</b> ${esc(s.parent||'—')}</p><p><b>Téléphone :</b> ${esc(s.phone||'—')}</p><p><b>Adresse :</b> ${esc(s.address||'—')}</p><p><b>Date d'inscription :</b> ${esc(s.enrol||'—')}</p></div>
 ${financeSection}${managementButtons}`);
 }
 function archiveStudent(encodedId){
@@ -460,7 +462,8 @@ render();
       id:student.dbId, school_id:cloudSchoolId,
       matricule:String(student.id||''), full_name:String(student.name||''),
       class_id:cId, birth_date:student.birth||null,
-      sex:student.sex||null, parent_name:student.parent||null,
+      sex:student.sex||null, father_name:student.father||null,
+      mother_name:student.mother||null, parent_name:student.parent||null,
       parent_phone:student.phone||null, address:student.address||null,
       enrolment_date:student.enrol||null,
       photo_url:(student.photo&&/^https?:\/\//i.test(student.photo))?student.photo:null,
@@ -472,7 +475,8 @@ render();
     return {
       dbId:row.id, id:row.matricule||('LB-'+String(row.id).slice(0,6)),
       name:row.full_name||'', classe:classNameById[row.class_id]||'',
-      parent:row.parent_name||'', phone:row.parent_phone||'',
+      father:row.father_name||'', mother:row.mother_name||'',
+      parent:row.parent_name||'', phone:row.parent_phone||',
       birth:row.birth_date||'', sex:row.sex||'', address:row.address||'',
       enrol:row.enrolment_date||'', photo:row.photo_url||null,
       academicYearId:row.academic_year_id||null, archived:!!row.archived
