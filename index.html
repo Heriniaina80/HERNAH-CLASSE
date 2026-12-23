@@ -239,6 +239,13 @@ let historyItems=[
 ...(db.payments||[]).map(p=>({date:p.date||'',type:'income',category:'Paiement élève',description:(studentById[p.studentId]?.name||'Élève')+' — '+(p.reason||'Paiement scolaire'),amount:Number(p.amount||0),method:p.method||''}))
 ];
 let byDay={};historyItems.forEach(x=>{let d=x.date||'Date non précisée';(byDay[d]=byDay[d]||[]).push(x)});
+let now=new Date(),todayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+let yesterdayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),yesterdayKey=[yesterdayDate.getFullYear(),String(yesterdayDate.getMonth()+1).padStart(2,'0'),String(yesterdayDate.getDate()).padStart(2,'0')].join('-');
+let totalsForDay=day=>(byDay[day]||[]).reduce((a,x)=>{if(x.type==='income')a.income+=x.amount;else a.expenses+=x.amount;return a},{income:0,expenses:0});
+let todayTotals=totalsForDay(todayKey),yesterdayTotals=totalsForDay(yesterdayKey);
+let dailySummary='<div class="panel tablewrap"><table><thead><tr><th>Jour</th><th>Total recettes</th><th>Total dépenses</th><th>Solde du jour</th></tr></thead><tbody>'+
+[[todayKey,'Aujourd’hui',todayTotals],[yesterdayKey,'Hier',yesterdayTotals]].map(([day,label,t])=>'<tr><td><b>'+label+'</b><br><span class="muted">'+day+'</span></td><td>'+money(t.income)+'</td><td>'+money(t.expenses)+'</td><td><b>'+money(t.income-t.expenses)+'</b></td></tr>').join('')+
+'</tbody></table></div>';
 let dayKeys=Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
 let cashContent=dayKeys.length?dayKeys.map(day=>{
 let items=byDay[day],dayIncome=items.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),dayExpenses=items.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
@@ -246,7 +253,8 @@ let rows=items.map(x=>'<tr><td>'+(x.type==='income'?'Recette':'Dépense')+'</td>
 return '<div class="panel tablewrap" style="margin-bottom:14px"><div class="section"><h3>'+esc(day)+'</h3><div class="muted">Recettes : <b>'+money(dayIncome)+'</b> &nbsp; Dépenses : <b>'+money(dayExpenses)+'</b> &nbsp; Solde du jour : <b>'+money(dayIncome-dayExpenses)+'</b></div></div><table><thead><tr><th>Type</th><th>Catégorie</th><th>Description</th><th>Montant</th><th>Mode</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }).join(''):'<div class="empty">Aucune recette ou dépense enregistrée pour le moment.</div>';
 c.innerHTML='<div class="section"><div><h2>Suivi financier</h2><div class="muted">Recettes, dépenses, paiements scolaires et soldes</div></div><div class="actions"><button class="primary" onclick="paymentForm()">+ Paiement élève</button><button class="secondary" onclick="cashTransactionForm(\'income\')">+ Nouvelle recette</button><button class="secondary" onclick="cashTransactionForm(\'expense\')">+ Nouvelle dépense</button>'+(can?'<button class="secondary" onclick="feeForm()">Modifier les tarifs</button>':'')+'</div></div>'+
-'<div class="cards"><div class="card"><div class="muted">Total des recettes</div><div class="metric">'+money(total)+'</div><div class="muted">Élèves + autres recettes</div></div><div class="card"><div class="muted">Total des dépenses</div><div class="metric">'+money(expenses)+'</div></div><div class="card"><div class="muted">Solde disponible</div><div class="metric">'+money(net)+'</div></div><div class="card"><div class="muted">Reste à payer estimé</div><div class="metric">'+money(due)+'</div></div></div>'+
+'<div class="cards"><div class="card"><div class="muted">Recettes du jour</div><div class="metric">'+money(todayTotals.income)+'</div><div class="muted">Élèves + autres recettes</div></div><div class="card"><div class="muted">Dépenses du jour</div><div class="metric">'+money(todayTotals.expenses)+'</div></div><div class="card"><div class="muted">Solde du jour</div><div class="metric">'+money(todayTotals.income-todayTotals.expenses)+'</div></div><div class="card"><div class="muted">Reste à payer estimé</div><div class="metric">'+money(due)+'</div></div></div>'+
+'<div class="section"><h2>Récapitulatif journalier</h2></div>'+dailySummary+
 '<div class="section"><h2>Historique des recettes et dépenses</h2></div><div class="panel tablewrap">'+cashContent+'</div>'+
 '<div class="section"><h2>Soldes par élève</h2></div><div class="panel tablewrap">'+balanceContent+'</div>'+
 '<div class="section"><h2>Derniers paiements des élèves</h2></div><div class="panel tablewrap">'+paymentTable(db.payments.slice().reverse().slice(0,10))+'</div>'+
