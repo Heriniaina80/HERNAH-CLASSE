@@ -28,13 +28,66 @@ input,select{border:1px solid var(--line);padding:10px 11px;border-radius:9px;fo
 .studentname{display:flex;align-items:center;min-width:170px}.smallbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;margin-right:4px}.photo-preview{width:104px;height:104px;border-radius:12px;object-fit:cover;background:#eef1f6;border:1px dashed #cbd2df;display:block}
 .school-logo{width:96px;height:96px;object-fit:contain;border:1px solid var(--line);border-radius:14px;background:#fff;padding:6px}.profile-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 
-.dashboard-school{display:flex;align-items:center;gap:22px;padding:25px 28px;margin:0 0 20px;background:linear-gradient(120deg,#fff 0%,#edf9fa 100%);border:1px solid #dceff0;border-radius:18px;box-shadow:0 5px 18px #1720440a;min-height:160px}
-.dashboard-school-logo{width:126px;height:126px;flex:0 0 126px;object-fit:contain;padding:9px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 12px #1720440d}
-.dashboard-school-placeholder{display:grid;place-items:center;color:#8992a7;font-size:13px}
-.dashboard-school-kicker{font-size:11px;letter-spacing:.16em;font-weight:750;color:var(--teal);margin-bottom:7px}
-.dashboard-school-info h2{font-size:clamp(24px,3vw,34px);line-height:1.15;margin:0;color:var(--navy);font-weight:850;overflow-wrap:anywhere}
-.dashboard-school-info p{margin:8px 0 0;color:var(--muted);font-size:14px}
-@media(max-width:520px){.dashboard-school{gap:14px;padding:17px;min-height:118px}.dashboard-school-logo{width:88px;height:88px;flex-basis:88px;border-radius:14px}.dashboard-school-info h2{font-size:22px}.dashboard-school-kicker{font-size:9px;letter-spacing:.1em}}
+.dashboard-school{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+gap:12px;
+padding:30px 20px;
+margin:0 0 24px;
+background:linear-gradient(180deg,#fff 0%,#edf9fa 100%);
+border:1px solid #dceff0;
+border-radius:20px;
+box-shadow:0 5px 18px #1720440a;
+min-height:250px;
+}
+.dashboard-school-logo{
+width:150px;
+height:150px;
+flex:0 0 150px;
+object-fit:contain;
+padding:10px;
+background:#fff;
+border:1px solid var(--line);
+border-radius:20px;
+box-shadow:0 3px 12px #1720440d;
+}
+.dashboard-school-placeholder{
+display:grid;
+place-items:center;
+color:#8992a7;
+font-size:13px;
+}
+.dashboard-school-kicker{display:none}
+.dashboard-school-info h2{
+font-size:clamp(25px,3vw,36px);
+line-height:1.2;
+margin:0;
+color:var(--navy);
+font-weight:850;
+overflow-wrap:anywhere;
+}
+.dashboard-school-info p{
+margin:7px 0 0;
+color:var(--muted);
+font-size:14px;
+}
+@media(max-width:520px){
+.dashboard-school{
+padding:24px 14px;
+min-height:220px;
+gap:10px;
+}
+.dashboard-school-logo{
+width:125px;
+height:125px;
+flex-basis:125px;
+border-radius:16px;
+}
+.dashboard-school-info h2{font-size:24px}
+}
 
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{padding:16px}.brand{font-size:19px}nav{display:flex;overflow:auto;margin-top:16px}nav button{white-space:nowrap;padding:9px 11px}.main{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.cards{grid-template-columns:1fr 1fr}.metric{font-size:22px}.formgrid{grid-template-columns:1fr}.main{padding:13px}.top{align-items:flex-start;flex-direction:column}table{min-width:560px}.tablewrap{overflow:auto}}
